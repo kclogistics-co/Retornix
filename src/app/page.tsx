@@ -7,6 +7,7 @@ import Solution from "@/components/sections/Solution";
 import Platform from "@/components/sections/Platform";
 import Faq from "@/components/sections/Faq";
 import Contact from "@/components/sections/Contact";
+import Assistant from "@/components/assistant/Assistant";
 import Benefits from "@/components/sections/Benefits";
 import HowItWorks from "@/components/sections/HowItWorks";
 import Integrations from "@/components/sections/Integrations";
@@ -28,6 +29,7 @@ export default function Home() {
         <Contact />
       </main>
       <Footer />
+      <Assistant ai={!!process.env.ANTHROPIC_API_KEY} whatsapp={(process.env.NEXT_PUBLIC_WHATSAPP_NUMBER ?? "").replace(/\D/g, "")} />
     </>
   );
 }
