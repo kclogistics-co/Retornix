@@ -26,7 +26,7 @@ export default async function Footer() {
           <div key={title}>
             <h3 className="text-sm font-extrabold">{title}</h3>
             {/* Pasan a ser enlaces cuando exista cada página o sección */}
-            <ul className="mt-4 space-y-3 text-sm text-white/55">{items.map((i) => <li key={i}>{i === "Preguntas frecuentes" ? <a href="#preguntas" className="hover:text-teal">{i}</a> : i}</li>)}</ul>
+            <ul className="mt-4 space-y-3 text-sm text-white/55">{items.map((i) => <li key={i}>{i === "Preguntas frecuentes" ? <a href="/#preguntas" className="hover:text-teal">{i}</a> : i === "Solicitar demostración" ? <a href="/#contacto" className="hover:text-teal">{i}</a> : i}</li>)}</ul>
           </div>
         ))}
       </div>

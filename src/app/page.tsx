@@ -6,6 +6,7 @@ import Problem from "@/components/sections/Problem";
 import Solution from "@/components/sections/Solution";
 import Platform from "@/components/sections/Platform";
 import Faq from "@/components/sections/Faq";
+import Contact from "@/components/sections/Contact";
 import Benefits from "@/components/sections/Benefits";
 import HowItWorks from "@/components/sections/HowItWorks";
 import Integrations from "@/components/sections/Integrations";
@@ -24,6 +25,7 @@ export default function Home() {
         <HowItWorks />
         <Benefits />
         <Faq />
+        <Contact />
       </main>
       <Footer />
     </>

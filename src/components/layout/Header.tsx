@@ -13,6 +13,7 @@ export default function Header() {
         <nav className="hidden gap-8 text-sm font-semibold lg:flex">
           {nav.map((n) => <a key={n.href} href={n.href} className="text-white/75 transition hover:text-teal">{n.label}</a>)}
         </nav>
+        <a href="/#contacto" className="ml-auto mr-4 rounded-lg bg-brand px-4 py-2 text-sm font-bold lg:ml-0 lg:mr-0">Solicitar demo</a>
         <button className="lg:hidden" onClick={() => setOpen(!open)} aria-expanded={open} aria-label="Menú">
           {open ? <X /> : <Menu />}
         </button>
