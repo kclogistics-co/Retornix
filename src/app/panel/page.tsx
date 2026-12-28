@@ -9,6 +9,19 @@ async function Count({ status }: { status?: string }) {
   return <>{error || count === null ? "Sin datos" : count}</>;
 }
 
+async function ReturnStat({ label }: { label: string }) {
+  const db = await createClient();
+  const [summary, orders] = await Promise.all([
+    db.rpc("returns_summary").single<{ total: number; orders_returned: number; cost: number }>(),
+    db.from("orders").select("id", { count: "exact", head: true }),
+  ]);
+  if (summary.error) return <>Sin datos</>;
+  const { total, orders_returned, cost } = summary.data;
+  if (label === "Total de devoluciones") return <>{total}</>;
+  if (label === "Costos de logística inversa") return <>{new Intl.NumberFormat("es-CO", { style: "currency", currency: "COP", maximumFractionDigits: 0 }).format(cost)}</>;
+  return <>{orders.count ? `${((orders_returned / orders.count) * 100).toFixed(1)} %` : "Sin datos"}</>;
+}
+
 const money = ["Dinero perdido", "Dinero recuperado", "Costos de logística inversa"];
 const counts = ["Total de pedidos", "Total de devoluciones", "Tasa de devoluciones", "Reclamaciones pendientes", "Pedidos no entregados"];
 
@@ -21,7 +34,9 @@ export default function Dashboard() {
         {money.map((label) => (
           <div key={label} className="border-white/10 p-5 sm:border-l sm:first:border-l-0">
             <dt className="text-sm text-slate-300">{label}</dt>
-            <dd className="mt-2 text-lg font-semibold text-[#2DD4BF]">Sin datos</dd>
+            <dd className="mt-2 text-lg font-semibold text-[#2DD4BF]">
+              {label === "Costos de logística inversa" ? <Suspense fallback="..."><ReturnStat label={label} /></Suspense> : "Sin datos"}
+            </dd>
           </div>
         ))}
       </dl>
@@ -33,6 +48,8 @@ export default function Dashboard() {
             <dd className="text-slate-500">
               {label === "Total de pedidos" || label === "Pedidos no entregados" ? (
                 <Suspense fallback="..."><Count status={label === "Pedidos no entregados" ? "no_entregado" : undefined} /></Suspense>
+              ) : label === "Total de devoluciones" || label === "Tasa de devoluciones" ? (
+                <Suspense fallback="..."><ReturnStat label={label} /></Suspense>
               ) : "Sin datos"}
             </dd>
           </div>
