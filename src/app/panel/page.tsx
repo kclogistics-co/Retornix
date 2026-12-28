@@ -1,3 +1,14 @@
+import { Suspense } from "react";
+import { createClient } from "@/lib/supabase/server";
+
+async function Count({ status }: { status?: string }) {
+  const db = await createClient();
+  let query = db.from("orders").select("id", { count: "exact", head: true });
+  if (status) query = query.eq("status", status);
+  const { count, error } = await query;
+  return <>{error || count === null ? "Sin datos" : count}</>;
+}
+
 const money = ["Dinero perdido", "Dinero recuperado", "Costos de logística inversa"];
 const counts = ["Total de pedidos", "Total de devoluciones", "Tasa de devoluciones", "Reclamaciones pendientes", "Pedidos no entregados"];
 
@@ -19,7 +30,11 @@ export default function Dashboard() {
         {counts.map((label) => (
           <div key={label} className="flex justify-between gap-4 px-5 py-3 text-sm">
             <dt>{label}</dt>
-            <dd className="text-slate-500">Sin datos</dd>
+            <dd className="text-slate-500">
+              {label === "Total de pedidos" || label === "Pedidos no entregados" ? (
+                <Suspense fallback="..."><Count status={label === "Pedidos no entregados" ? "no_entregado" : undefined} /></Suspense>
+              ) : "Sin datos"}
+            </dd>
           </div>
         ))}
       </dl>
