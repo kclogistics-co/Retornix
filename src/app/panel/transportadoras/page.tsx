@@ -1,7 +1,8 @@
 import Image from "next/image";
 import { Suspense } from "react";
 import { createClient } from "@/lib/supabase/server";
-import { assignCarrier, saveSent } from "./actions";
+import { assignCarrier } from "./actions";
+import { CarrierList } from "./CarrierList";
 
 const carriers = [
   ["Interrapidísimo", "interrapidisimo"], ["Servientrega", "servientrega"], ["TCC", "tcc"], ["Coordinadora", "coordinadora"],
@@ -55,7 +56,7 @@ async function Content() {
 
   return (
     <>
-      <div className="grid gap-4 lg:grid-cols-2">
+      <div className="space-y-4">
         <Ranking title="Con más devoluciones" list={items.filter((c) => c.returns).sort((a, b) => b.returns - a.returns)} value={(c) => `${c.returns}`} empty="Aún no hay devoluciones asignadas." />
         <Ranking title="Más efectivas" list={items.filter((c) => c.rate !== null).sort((a, b) => b.rate! - a.rate!)} value={(c) => `${c.rate!.toFixed(1)} %`} empty="Escribe abajo cuántos envíos hiciste con cada una." />
       </div>
@@ -63,19 +64,7 @@ async function Content() {
       <section className={card}>
         <h2 className="font-bold">Envíos por transportadora</h2>
         <p className="text-sm text-slate-500">Escribe el total de envíos del mismo periodo que tus devoluciones. Efectividad = envíos sin devolución ÷ envíos.</p>
-        <div className="mt-4 grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
-          {items.map((c) => (
-            <div key={c.name} className="rounded-lg border border-slate-200 p-4">
-              <div className="flex items-center gap-3"><Logo c={c} /><b>{c.name}</b></div>
-              <p className="mt-3 text-sm text-slate-600">{c.returns} devoluciones · {pesos.format(c.cost)} en fletes</p>
-              <form key={c.sent} action={saveSent} className="mt-3 flex gap-2">
-                <input type="hidden" name="carrier" value={c.name} />
-                <input name="sent" type="number" min={0} step={1} required defaultValue={c.sent || ""} placeholder="Envíos" aria-label={`Envíos con ${c.name}`} className="w-full rounded-md border border-slate-300 px-3 py-2 text-sm" />
-                <button className="rounded-md bg-blue-700 px-3 text-sm font-bold text-white">Guardar</button>
-              </form>
-            </div>
-          ))}
-        </div>
+        <CarrierList items={items} />
       </section>
 
       {!!unassigned.length && (
