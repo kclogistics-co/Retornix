@@ -3,6 +3,8 @@ import { useEffect, useRef, useState } from "react";
 import { Search, X } from "lucide-react";
 import { updateStatus } from "./actions";
 import { statuses } from "./statuses";
+import { reasons } from "./reasons";
+import { deleteReturn, editReturn } from "./manage";
 
 type Row = {
   id: string; reference: string; return_date: string; customer: string; phone: string; city: string;
@@ -27,6 +29,9 @@ export function ReturnsList({ rows }: { rows: Row[] }) {
   const [status, setStatus] = useState("");
   const [openId, setOpenId] = useState<string | null>(null);
   const dialog = useRef<HTMLDialogElement>(null);
+  const [editing, setEditing] = useState(false);
+  const [message, setMessage] = useState("");
+  const [busy, setBusy] = useState(false);
   const current = rows.find((r) => r.id === openId);
   const q = clean(query.trim());
   const list = rows.filter((r) => (!status || r.status === status) && clean(`${r.customer} ${r.reference} ${r.phone}`).includes(q));
@@ -68,12 +73,42 @@ export function ReturnsList({ rows }: { rows: Row[] }) {
       </div>
 
       {current && (
-        <dialog ref={dialog} onClose={() => setOpenId(null)} className="m-auto max-h-[92vh] w-[min(38rem,95vw)] rounded-xl p-0 backdrop:bg-black/60">
+        <dialog ref={dialog} onClose={() => { setOpenId(null); setEditing(false); setMessage(""); }} className="m-auto max-h-[92vh] w-[min(38rem,95vw)] rounded-xl p-0 backdrop:bg-black/60">
           <div className="flex items-start justify-between gap-3 bg-[#0B1B33] px-6 py-4 text-white">
             <div><h2 className="text-lg font-bold">{current.customer}</h2><p className="text-sm text-slate-300">Guía {current.reference} · {day(current.return_date)}</p></div>
             <button onClick={() => dialog.current?.close()} aria-label="Cerrar"><X /></button>
           </div>
           <div className="space-y-5 p-6 text-sm">
+            <div className="flex gap-2">
+              <button onClick={() => { setEditing(!editing); setMessage(""); }} className="rounded-lg border border-slate-300 px-4 py-2 font-bold">{editing ? "Cancelar edición" : "Editar"}</button>
+              <button disabled={busy} onClick={async () => {
+                if (!confirm(`¿Eliminar la devolución de ${current.customer}? No se puede deshacer.`)) return;
+                setBusy(true);
+                const problem = await deleteReturn(current.id);
+                setBusy(false);
+                if (problem) setMessage(problem); else dialog.current?.close();
+              }} className="rounded-lg border border-rose-300 px-4 py-2 font-bold text-rose-700 disabled:opacity-50">Eliminar</button>
+            </div>
+            {message && <p role="alert" className="rounded-lg bg-rose-50 p-3 text-rose-800">{message}</p>}
+            {editing && (
+              <form onSubmit={async (e) => {
+                e.preventDefault();
+                const data = new FormData(e.currentTarget);
+                setBusy(true);
+                const problem = await editReturn(data);
+                setBusy(false);
+                setMessage(problem);
+                if (!problem) setEditing(false);
+              }} className="grid gap-3 font-bold sm:grid-cols-2">
+                <input type="hidden" name="id" value={current.id} />
+                {([["reference", "Número de guía", "text"], ["return_date", "Fecha", "date"], ["customer", "Cliente", "text"], ["phone", "Celular", "tel"], ["city", "Ciudad", "text"], ["product", "Producto", "text"], ["value", "Valor del pedido", "number"], ["return_cost", "Costo del envío", "number"]] as const).map(([k, t, type]) => (
+                  <label key={k}>{t}<input name={k} type={type} min={type === "number" ? 0 : undefined} step={type === "number" ? "any" : undefined} required defaultValue={current[k] ?? 0} className={field} /></label>
+                ))}
+                <label className="sm:col-span-2">Motivo<select name="reason" defaultValue={current.reason} className={field}>{[...new Set([current.reason, ...reasons])].map((r) => <option key={r}>{r}</option>)}</select></label>
+                <label className="sm:col-span-2">Observaciones<textarea name="notes" rows={3} maxLength={1000} defaultValue={current.notes ?? ""} className={field} /></label>
+                <button disabled={busy} className="rounded-lg bg-blue-700 py-2.5 text-white disabled:opacity-50 sm:col-span-2">{busy ? "Guardando…" : "Guardar cambios"}</button>
+              </form>
+            )}
             <dl className="grid grid-cols-2 gap-4">
               {[["Celular", current.phone], ["Ciudad", current.city], ["Producto", current.product], ["Motivo", current.reason], ["Valor del pedido", money(current.value)], ["Costo del envío", money(current.return_cost ?? 0)]].map(([k, v]) => (
                 <div key={k}><dt className="text-xs text-slate-500">{k}</dt><dd className="font-semibold">{v}</dd></div>
