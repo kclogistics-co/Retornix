@@ -28,12 +28,12 @@ async function ClaimStat({ label }: { label: string }) {
   const db = await createClient();
   const [claims, returns] = await Promise.all([
     db.rpc("claims_summary").single<{ pending: number; recovered: number; lost: number }>(),
-    db.rpc("returns_summary").single<{ cost: number }>(),
+    db.rpc("returns_summary").single<{ cost: number; recovered: number; lost: number }>(),
   ]);
   if (claims.error || returns.error) return <>Sin datos</>;
   if (label === "Reclamaciones pendientes") return <>{claims.data.pending}</>;
-  if (label === "Dinero recuperado") return <>{pesos.format(claims.data.recovered)}</>;
-  return <>{pesos.format(Number(claims.data.lost) + Number(returns.data.cost))}</>;
+  if (label === "Dinero recuperado") return <>{pesos.format(Number(claims.data.recovered) + Number(returns.data.recovered))}</>;
+  return <>{pesos.format(Number(claims.data.lost) + Number(returns.data.lost) + Number(returns.data.cost))}</>;
 }
 
 const money = ["Dinero perdido", "Dinero recuperado", "Costos de logística inversa"];
