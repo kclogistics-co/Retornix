@@ -3,7 +3,7 @@ import { Suspense } from "react";
 import { modules } from "../../../components/app/modules";
 
 export function generateStaticParams() {
-  return modules.filter((m) => m.slug && !["pedidos", "devoluciones"].includes(m.slug)).map((m) => ({ modulo: m.slug }));
+  return modules.filter((m) => m.slug && !["pedidos", "devoluciones", "reclamaciones"].includes(m.slug)).map((m) => ({ modulo: m.slug }));
 }
 
 async function Content({ params }: { params: Promise<{ modulo: string }> }) {
