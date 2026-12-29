@@ -13,7 +13,7 @@ const plans = [
 
 export function Gate({ plan, whatsapp, children }: { plan: string | null; whatsapp: string; children: ReactNode }) {
   const slug = usePathname().split("/")[2] ?? "";
-  const allowed = slug === "soporte" || (!!plan && (!business.includes(slug) || plan === "business") && (!growth.includes(slug) || plan !== "starter"));
+  const allowed = slug === "soporte" || slug === "perfil" || (!!plan && (!business.includes(slug) || plan === "business") && (!growth.includes(slug) || plan !== "starter"));
   if (allowed) return children;
   const offer = (
     <section className="mx-auto mb-8 max-w-4xl text-center">
