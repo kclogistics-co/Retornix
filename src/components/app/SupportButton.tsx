@@ -136,7 +136,7 @@ export function SupportButton({ ai }: { ai: boolean }) {
                 <p className="text-xs text-slate-500">Asistente RETORNIX. {ai ? "Respuestas con IA. No escribas datos personales." : "Modo informativo, sin IA."}</p>
                 <div className="flex flex-wrap gap-2">
                   {answers.map((a) => <button key={a.q} onClick={() => ask(a.q)} className={chip}>{a.q}</button>)}
-                  {topics.map(([t]) => <button key={t} onClick={() => { setTopic(t); ask(t); }} className={chip}>{t}</button>)}
+                  {topics.filter(([t]) => !keywords.some(([, name]) => name === t)).map(([t]) => <button key={t} onClick={() => { setTopic(t); ask(t); }} className={chip}>{t}</button>)}
                 </div>
                 <div aria-live="polite" className="space-y-2">
                   {chat.map((m, i) => (
