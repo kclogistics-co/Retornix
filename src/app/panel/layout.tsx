@@ -26,7 +26,7 @@ export default function PanelLayout({ children }: { children: ReactNode }) {
           </form>
         </header>
         <main className="flex-1 overflow-y-auto p-5 md:p-8">{children}</main>
-        <SupportButton />
+        <SupportButton ai={!!process.env.ANTHROPIC_API_KEY} />
       </div>
     </div>
   );

@@ -4,7 +4,8 @@ import Image from "next/image";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState, type FormEvent } from "react";
-import { ChevronRight, Home, MessageSquare, MessageSquareText, Ticket, X } from "lucide-react";
+import { ChevronRight, Home, MessageSquare, MessageSquareText, Send, Ticket, X } from "lucide-react";
+import { answers, welcome } from "@/config/assistant";
 import { createClient } from "@/lib/supabase/client";
 
 const topics = [
@@ -16,6 +17,10 @@ const topics = [
   ["Integraciones", "Todavía no hay conexiones automáticas. En Integraciones verás qué requiere cada una."],
   ["Planes y facturación", "Los planes y precios aún no son definitivos. Abre un ticket si tienes una pregunta."],
 ];
+const keywords = [["devolu", "Devoluciones"], ["reclam", "Reclamaciones"], ["pedido", "Pedidos"], ["transport", "Transportadoras y envíos"]];
+const whatsapp = (process.env.NEXT_PUBLIC_WHATSAPP_NUMBER ?? "").replace(/\D/g, "");
+type Msg = { role: "user" | "assistant"; content: string };
+const chip = "rounded-full border border-brand/30 bg-white px-4 py-2 text-brand";
 const statusNames: Record<string, string> = { abierto: "Abierto", en_proceso: "En proceso", resuelto: "Resuelto" };
 const input = "mt-1 w-full rounded-lg border border-slate-300 bg-white px-3 py-2";
 const card = "rounded-xl border border-slate-200 bg-white p-4 shadow-sm";
@@ -23,7 +28,7 @@ const tabs = [["inicio", "Inicio", Home], ["mensajes", "Mensajes", MessageSquare
 
 type Row = { id: string; subject: string; status: string };
 
-export function SupportButton() {
+export function SupportButton({ ai }: { ai: boolean }) {
   const router = useRouter();
   const [open, setOpen] = useState(false);
   const [tab, setTab] = useState<"inicio" | "mensajes" | "tickets">("inicio");
@@ -32,6 +37,29 @@ export function SupportButton() {
   const [topic, setTopic] = useState("");
   const [message, setMessage] = useState("");
   const [busy, setBusy] = useState(false);
+
+  const [chat, setChat] = useState<Msg[]>([]);
+  const [text, setText] = useState("");
+  const [typing, setTyping] = useState(false);
+
+  async function ask(content: string) {
+    const question = content.trim();
+    if (!question || typing) return;
+    const next: Msg[] = [...chat, { role: "user", content: question }];
+    setChat(next);
+    setText("");
+    const known = topics.find(([t]) => t === question) ?? (answers.some((a) => a.q === question) ? undefined : topics.find(([t]) => t === keywords.find(([k]) => question.toLowerCase().includes(k))?.[1]));
+    let reply = known?.[1] ?? "No pude responder. Inténtalo de nuevo.";
+    if (!known) {
+      setTyping(true);
+      try {
+        const res = await fetch("/api/chat", { method: "POST", body: JSON.stringify({ messages: next.slice(-11) }) });
+        reply = (await res.json()).reply ?? reply;
+      } catch {}
+      setTyping(false);
+    }
+    setChat([...next, { role: "assistant", content: reply }]);
+  }
 
   async function load() {
     const db = createClient();
@@ -74,8 +102,6 @@ export function SupportButton() {
     }
   }
 
-  const answer = topics.find(([t]) => t === topic)?.[1];
-
   return (
     <>
       {open && (
@@ -106,15 +132,19 @@ export function SupportButton() {
 
             {tab === "mensajes" && (
               <>
-                <p className="w-fit rounded-xl bg-white px-4 py-3 shadow-sm">¿Cómo te podemos ayudar hoy?</p>
-                <p className="text-xs text-slate-500">Asistente RETORNIX, respuestas automáticas</p>
-                <div className="flex flex-wrap justify-end gap-2">
-                  {topics.map(([t]) => (
-                    <button key={t} onClick={() => setTopic(t)} aria-pressed={topic === t} className="rounded-full border border-brand/30 bg-white px-4 py-2 text-brand aria-pressed:bg-brand aria-pressed:text-white">{t}</button>
-                  ))}
+                <p className="rounded-xl bg-white px-4 py-3 shadow-sm">{welcome}</p>
+                <p className="text-xs text-slate-500">Asistente RETORNIX. {ai ? "Respuestas con IA. No escribas datos personales." : "Modo informativo, sin IA."}</p>
+                <div className="flex flex-wrap gap-2">
+                  {answers.map((a) => <button key={a.q} onClick={() => ask(a.q)} className={chip}>{a.q}</button>)}
+                  {topics.map(([t]) => <button key={t} onClick={() => { setTopic(t); ask(t); }} className={chip}>{t}</button>)}
                 </div>
-                {answer && <p role="status" className="rounded-xl bg-white px-4 py-3 shadow-sm">{answer}</p>}
-                <button onClick={() => setTab("tickets")} className="w-full rounded-lg bg-brand py-2.5 font-bold text-white">Hablar con el equipo</button>
+                <div aria-live="polite" className="space-y-2">
+                  {chat.map((m, i) => (
+                    <p key={i} ref={i === chat.length - 1 ? (el) => el?.scrollIntoView({ block: "nearest" }) : undefined} className={`w-fit max-w-[85%] whitespace-pre-wrap rounded-xl px-4 py-3 shadow-sm ${m.role === "user" ? "ml-auto bg-brand text-white" : "bg-white"}`}>{m.content}</p>
+                  ))}
+                  {typing && <p className="text-slate-500">Escribiendo...</p>}
+                </div>
+                <button onClick={() => setTab("tickets")} className="w-full rounded-lg border border-brand py-2 font-bold text-brand">Hablar con el equipo</button>
               </>
             )}
 
@@ -140,6 +170,13 @@ export function SupportButton() {
             )}
           </div>
 
+          {tab === "mensajes" && (
+            <form onSubmit={(e) => { e.preventDefault(); ask(text); }} className="flex gap-2 border-t border-slate-200 bg-white p-3">
+              <input value={text} onChange={(e) => setText(e.target.value)} maxLength={500} placeholder="Escribe tu pregunta" aria-label="Tu pregunta" className="min-w-0 flex-1 rounded-lg border border-slate-300 px-3 py-2" />
+              <button aria-label="Enviar" className="rounded-lg bg-brand px-3 text-white"><Send size={18} /></button>
+            </form>
+          )}
+
           <nav className="grid grid-cols-3 border-t border-slate-200 bg-white">
             {tabs.map(([id, text, Icon]) => (
               <button key={id} onClick={() => setTab(id)} aria-current={tab === id} className={`flex flex-col items-center gap-1 py-3 ${tab === id ? "font-bold text-brand" : "text-slate-500"}`}>
@@ -149,6 +186,11 @@ export function SupportButton() {
             ))}
           </nav>
         </section>
+      )}
+      {whatsapp && !open && (
+        <a href={`https://wa.me/${whatsapp}?text=${encodeURIComponent("Hola, necesito ayuda con RETORNIX.")}`} target="_blank" rel="noopener noreferrer" aria-label="Escribir por WhatsApp" className="fixed bottom-[5.5rem] right-5 z-[110] size-14 overflow-hidden rounded-full shadow-lg">
+          <Image src="/integrations/whatsapp.png" alt="" width={56} height={56} className="size-full object-cover" />
+        </a>
       )}
       <button
         onClick={() => { if (!open) load(); setOpen(!open); }}
