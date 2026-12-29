@@ -5,6 +5,7 @@ import Trust from "@/components/sections/Trust";
 import Problem from "@/components/sections/Problem";
 import Solution from "@/components/sections/Solution";
 import Platform from "@/components/sections/Platform";
+import Pricing from "@/components/sections/Pricing";
 import Faq from "@/components/sections/Faq";
 import Contact from "@/components/sections/Contact";
 import Assistant from "@/components/assistant/Assistant";
@@ -25,6 +26,7 @@ export default function Home() {
         <Integrations />
         <HowItWorks />
         <Benefits />
+        <Pricing />
         <Faq />
         <Contact />
       </main>
