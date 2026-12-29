@@ -132,8 +132,9 @@ export function SupportButton({ ai }: { ai: boolean }) {
 
             {tab === "mensajes" && (
               <>
+                <div className="flex items-center gap-2 font-bold"><img src="/soporte.svg" alt="" width={36} height={36} />Nico</div>
                 <p className="rounded-xl bg-white px-4 py-3 shadow-sm">{welcome}</p>
-                <p className="text-xs text-slate-500">Asistente RETORNIX. {ai ? "Respuestas con IA. No escribas datos personales." : "Modo informativo, sin IA."}</p>
+                {ai && <p className="text-xs text-slate-500">Respuestas con IA. No escribas datos personales.</p>}
                 <div className="flex flex-wrap gap-2">
                   {answers.map((a) => <button key={a.q} onClick={() => ask(a.q)} className={chip}>{a.q}</button>)}
                   {topics.filter(([t]) => !keywords.some(([, name]) => name === t)).map(([t]) => <button key={t} onClick={() => { setTopic(t); ask(t); }} className={chip}>{t}</button>)}

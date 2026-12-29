@@ -1,7 +1,7 @@
 "use client";
 import Image from "next/image";
 import { useEffect, useRef, useState } from "react";
-import { Bot, Send, X } from "lucide-react";
+import { MessageSquareText, Send, X } from "lucide-react";
 import { answers, welcome } from "@/config/assistant";
 
 type Msg = { role: "user" | "assistant"; content: string };
@@ -39,9 +39,9 @@ export default function Assistant({ ai, whatsapp }: { ai: boolean; whatsapp: str
   return (
     <div className="fixed bottom-4 right-4 z-[60] flex flex-col items-end gap-3">
       {open && (
-        <div role="dialog" aria-label="Asistente RETORNIX" className="flex h-[min(34rem,70vh)] w-[min(23rem,calc(100vw-2rem))] flex-col overflow-hidden rounded-2xl border border-navy/10 bg-white text-navy shadow-2xl">
+        <div role="dialog" aria-label="Chat con Nico" className="flex h-[min(34rem,70vh)] w-[min(23rem,calc(100vw-2rem))] flex-col overflow-hidden rounded-2xl border border-navy/10 bg-white text-navy shadow-2xl">
           <div className="flex items-center justify-between bg-navy p-4 text-white">
-            <div><p className="font-extrabold">Asistente RETORNIX</p><p className="text-xs text-teal">{ai ? "Respuestas con IA" : "Modo informativo, sin IA"}</p></div>
+            <div className="flex items-center gap-3"><img src="/soporte.svg" alt="" width={40} height={40} /><p className="font-extrabold">Nico</p></div>
             <button onClick={() => setOpen(false)} aria-label="Cerrar"><X /></button>
           </div>
           <div className="flex-1 space-y-3 overflow-y-auto p-4 text-sm" aria-live="polite">
@@ -63,7 +63,7 @@ export default function Assistant({ ai, whatsapp }: { ai: boolean; whatsapp: str
           <Image src="/integrations/whatsapp.png" alt="" width={56} height={56} className="size-full object-cover" />
         </a>
       )}
-      <button onClick={() => setOpen(!open)} aria-label="Abrir asistente" aria-expanded={open} className="grid size-14 place-items-center rounded-full bg-brand text-white shadow-xl transition hover:scale-105"><Bot /></button>
+      <button onClick={() => setOpen(!open)} aria-label="Abrir asistente" aria-expanded={open} className="grid size-14 place-items-center rounded-full bg-brand text-white shadow-xl ring-2 ring-teal transition hover:scale-105">{open ? <X size={28} /> : <MessageSquareText size={28} />}</button>
     </div>
   );
 }

@@ -1,4 +1,4 @@
-export const welcome = "¡Hola! Soy el asistente de RETORNIX. Estoy aquí para ayudarte a conocer nuestra plataforma y resolver tus dudas.";
+export const welcome = "¡Hola! Soy Nico, el asistente virtual de RETORNIX. Estoy aquí para ayudarte a conocer nuestra plataforma y resolver tus dudas.";
 
 export const answers = [
   { q: "¿Qué es RETORNIX?", keys: ["que es", "retornix"], a: "Es una plataforma en desarrollo para gestionar devoluciones, reclamaciones y pérdidas comerciales." },
