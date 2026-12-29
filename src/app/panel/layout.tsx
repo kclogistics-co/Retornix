@@ -6,6 +6,7 @@ import { SupportButton } from "../../components/app/SupportButton";
 import { AdminLink } from "../../components/app/AdminLink";
 import { Notice } from "../../components/app/Notice";
 import { Nav } from "../../components/app/Nav";
+import { Collapse } from "../../components/app/Collapse";
 import { PlanGate } from "../../components/app/PlanGate";
 
 import { UserMenu } from "../../components/app/UserMenu";
@@ -19,14 +20,16 @@ export default function PanelLayout({ children }: { children: ReactNode }) {
         <div className="px-5 pt-4 md:pb-2 md:pt-5">
           <Logo />
         </div>
+        <Collapse>
         <AdminLink />
         <Suspense>
           <Nav />
         </Suspense>
+        </Collapse>
       </aside>
       <div className="flex min-h-0 min-w-0 flex-1 flex-col">
         <header className="flex items-center justify-between gap-4 border-b border-slate-200 bg-white px-5 py-3">
-          <p className="text-sm text-slate-600">Detecta pérdidas. Recupera rentabilidad.</p>
+          <p className="hidden text-sm text-slate-600 md:block">Detecta pérdidas. Recupera rentabilidad.</p>
           <div className="ml-auto flex items-center gap-4"><Suspense><LocalTime /></Suspense><Suspense><UserMenu /></Suspense></div>
         </header>
         <Notice />

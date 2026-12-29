@@ -8,7 +8,7 @@ export function Nav() {
   const path = usePathname();
 
   return (
-    <nav aria-label="Módulos" className="flex gap-1 overflow-x-auto p-2 md:flex-col md:overflow-visible md:p-3">
+    <nav aria-label="Módulos" className="flex flex-col gap-1 p-3">
       {modules.map(({ slug, name, icon: Icon }) => {
         const href = slug ? `/panel/${slug}` : "/panel";
         const active = path === href;

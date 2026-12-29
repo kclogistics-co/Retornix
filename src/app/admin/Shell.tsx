@@ -4,15 +4,16 @@ import Image from "next/image";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import type { ReactNode } from "react";
+import { Collapse } from "../../components/app/Collapse";
 import { groups, sections } from "./sections";
 
 export function Menu() {
   const path = usePathname();
   return (
-    <nav aria-label="Administración" className="flex gap-4 overflow-x-auto p-3 md:block md:space-y-5">
+    <nav aria-label="Administración" className="space-y-5 p-3">
       {groups.map((g) => (
-        <div key={g.title} className="flex shrink-0 gap-1 md:block">
-          <p className="hidden px-3 pb-1 text-xs font-bold text-teal md:block">{g.title}</p>
+        <div key={g.title} className="block">
+          <p className="px-3 pb-1 text-xs font-bold text-teal">{g.title}</p>
           {g.items.map(([slug, name, Icon]) => {
             const href = slug ? `/admin/${slug}` : "/admin";
             return (
@@ -38,7 +39,7 @@ export function Frame({ email, children }: { email: string; children: ReactNode 
     <div className="fixed inset-0 z-[100] flex flex-col overflow-hidden bg-soft text-navy md:flex-row">
       <aside className="shrink-0 bg-navy md:w-64 md:overflow-y-auto">
         <div className="px-5 pt-5"><Image src="/brand/logo-blanco.png" alt="RETORNIX" width={160} height={30} priority /></div>
-        <Menu />
+        <Collapse><Menu /></Collapse>
       </aside>
       <div className="flex min-h-0 min-w-0 flex-1 flex-col">
         <header className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-200 bg-white px-5 py-3">
