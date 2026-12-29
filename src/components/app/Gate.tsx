@@ -27,9 +27,10 @@ export function Gate({ plan, whatsapp, children }: { plan: string | null; whatsa
           </div>
         ))}
       </div>
+      <img src="/soporte.svg" alt="" width={96} height={96} className="mx-auto mt-6" />
       <div className="mt-5 flex flex-wrap justify-center gap-3">
-        <Link href="/panel/soporte" className="rounded-lg bg-brand px-5 py-2 font-bold text-white">Escribir a soporte</Link>
-        {whatsapp && <a href={`https://wa.me/${whatsapp}?text=Quiero%20activar%20mi%20plan`} target="_blank" rel="noreferrer" className="rounded-lg border border-brand px-5 py-2 font-bold text-brand">Escribir por WhatsApp</a>}
+        <Link href="/panel/soporte" className="inline-flex items-center gap-2 rounded-lg bg-brand px-5 py-2 font-bold text-white"><img src="/soporte.svg" alt="" width={24} height={24} /> Escribir a soporte</Link>
+        {whatsapp && <a href={`https://wa.me/${whatsapp}?text=Quiero%20activar%20mi%20plan`} target="_blank" rel="noreferrer" className="inline-flex items-center gap-2 rounded-lg border border-brand px-5 py-2 font-bold text-brand"><img src="/soporte.svg" alt="" width={24} height={24} /> Escribir por WhatsApp</a>}
       </div>
     </section>
   );
