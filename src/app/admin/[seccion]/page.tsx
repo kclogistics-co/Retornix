@@ -1,27 +1,31 @@
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
 import { Banner } from "../Banner";
+import { Module } from "../Module";
 import { sections } from "../sections";
 
 export function generateStaticParams() {
   return sections.filter(([slug]) => slug && slug !== "soporte").map(([seccion]) => ({ seccion }));
 }
 
-async function Content({ params }: { params: Promise<{ seccion: string }> }) {
+type Props = { params: Promise<{ seccion: string }>; searchParams: Promise<{ q?: string; page?: string }> };
+
+async function Content({ params, searchParams }: Props) {
   const { seccion } = await params;
-  if (!sections.some(([slug]) => slug === seccion)) notFound();
+  if (!seccion || seccion === "soporte" || !sections.some(([slug]) => slug === seccion)) notFound();
+  const { q = "", page = "1" } = await searchParams;
   return (
     <div className="space-y-5">
       <Banner slug={seccion} />
-      <p className="rounded-xl border border-dashed border-slate-300 bg-white p-6 text-sm text-slate-500">Módulo en construcción.</p>
+      <Module section={seccion} q={q} page={Number(page) || 1} />
     </div>
   );
 }
 
-export default function Page({ params }: { params: Promise<{ seccion: string }> }) {
+export default function Page(props: Props) {
   return (
-    <Suspense>
-      <Content params={params} />
+    <Suspense fallback={<p>Cargando...</p>}>
+      <Content {...props} />
     </Suspense>
   );
 }

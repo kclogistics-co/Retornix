@@ -4,6 +4,7 @@ import { Logo } from "../../components/app/Logo";
 import { signOut } from "../ingresar/actions";
 import { SupportButton } from "../../components/app/SupportButton";
 import { AdminLink } from "../../components/app/AdminLink";
+import { Notice } from "../../components/app/Notice";
 import { Nav } from "../../components/app/Nav";
 
 export const metadata: Metadata = { title: "Panel | RETORNIX", robots: { index: false, follow: false } };
@@ -27,6 +28,7 @@ export default function PanelLayout({ children }: { children: ReactNode }) {
             <button className="rounded-md border border-slate-300 px-3 py-1 text-sm text-slate-700 hover:bg-slate-100">Cerrar sesión</button>
           </form>
         </header>
+        <Notice />
         <main className="flex-1 overflow-y-auto p-5 md:p-8">{children}</main>
         <SupportButton ai={!!process.env.ANTHROPIC_API_KEY} />
       </div>
