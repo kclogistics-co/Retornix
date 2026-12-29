@@ -1,6 +1,6 @@
 "use client";
 import { useActionState } from "react";
-import { newOrder } from "./newOrder";
+import { newOrder } from "./newOrderAction";
 
 const inputs = [["number", "Número de pedido"], ["customer", "Cliente"], ["phone", "Celular"], ["address", "Dirección"], ["city", "Ciudad"], ["product", "Producto y tallas"], ["carrier", "Transportadora"], ["total", "Valor"]];
 

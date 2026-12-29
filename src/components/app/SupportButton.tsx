@@ -1,0 +1,163 @@
+"use client";
+
+import Image from "next/image";
+import Link from "next/link";
+import { useRouter } from "next/navigation";
+import { useState, type FormEvent } from "react";
+import { ChevronRight, Home, MessageSquare, MessageSquareText, Ticket, X } from "lucide-react";
+import { createClient } from "@/lib/supabase/client";
+
+const topics = [
+  ["Soy nuevo", "Primero crea tu empresa en Pedidos. Después registra tus pedidos y, cuando algo vuelva, la devolución."],
+  ["Pedidos", "En la sección Pedidos puedes registrar, buscar, filtrar y cambiar el estado de cada pedido."],
+  ["Devoluciones", "Entra a Devoluciones y pulsa Registrar devolución. Puedes adjuntar una foto o un PDF de hasta 5 MB."],
+  ["Reclamaciones", "En Reclamaciones escribe el número del pedido y el valor reclamado. Luego podrás subir las evidencias."],
+  ["Transportadoras y envíos", "En la sección Transportadoras puedes revisar su desempeño con la información que tengas registrada."],
+  ["Integraciones", "Todavía no hay conexiones automáticas. En Integraciones verás qué requiere cada una."],
+  ["Planes y facturación", "Los planes y precios aún no son definitivos. Abre un ticket si tienes una pregunta."],
+];
+const statusNames: Record<string, string> = { abierto: "Abierto", en_proceso: "En proceso", resuelto: "Resuelto" };
+const input = "mt-1 w-full rounded-lg border border-slate-300 bg-white px-3 py-2";
+const card = "rounded-xl border border-slate-200 bg-white p-4 shadow-sm";
+const tabs = [["inicio", "Inicio", Home], ["mensajes", "Mensajes", MessageSquare], ["tickets", "Tickets", Ticket]] as const;
+
+type Row = { id: string; subject: string; status: string };
+
+export function SupportButton() {
+  const router = useRouter();
+  const [open, setOpen] = useState(false);
+  const [tab, setTab] = useState<"inicio" | "mensajes" | "tickets">("inicio");
+  const [name, setName] = useState("");
+  const [rows, setRows] = useState<Row[]>([]);
+  const [topic, setTopic] = useState("");
+  const [message, setMessage] = useState("");
+  const [busy, setBusy] = useState(false);
+
+  async function load() {
+    const db = createClient();
+    const { data } = await db.auth.getUser();
+    setName(data.user?.user_metadata.firstName ?? data.user?.email?.split("@")[0] ?? "");
+    const list = await db.from("tickets").select("id, subject, status").order("created_at", { ascending: false }).limit(5);
+    setRows(list.data ?? []);
+  }
+
+  async function send(e: FormEvent<HTMLFormElement>) {
+    e.preventDefault();
+    const form = e.currentTarget;
+    const data = new FormData(form);
+    const file = data.get("photo") as File;
+    if (file.size > 5 * 1024 * 1024) return setMessage("El archivo supera 5 MB.");
+    setBusy(true);
+    setMessage("Enviando...");
+    try {
+      const db = createClient();
+      let photo_path = "";
+      if (file.size) {
+        const { data: auth } = await db.auth.getUser();
+        photo_path = `${auth.user?.id}/${crypto.randomUUID()}.${file.name.split(".").pop()?.toLowerCase()}`;
+        const { error } = await db.storage.from("soporte").upload(photo_path, file);
+        if (error) return setMessage("No se pudo subir el archivo. Usa JPG, PNG, WEBP o PDF.");
+      }
+      const { error } = await db.from("tickets").insert({
+        kind: data.get("kind"),
+        subject: String(data.get("subject")).trim(),
+        message: String(data.get("message")).trim(),
+        photo_path,
+      });
+      if (error) return setMessage("No se pudo enviar. Revisa los datos.");
+      form.reset();
+      setMessage("Ticket enviado. Verás la respuesta en Tickets.");
+      await load();
+      router.refresh();
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  const answer = topics.find(([t]) => t === topic)?.[1];
+
+  return (
+    <>
+      {open && (
+        <section aria-label="Centro de ayuda" className="fixed bottom-24 right-3 z-[110] flex h-[min(36rem,calc(100dvh-7rem))] w-[min(24rem,calc(100vw-1.5rem))] flex-col overflow-hidden rounded-2xl bg-soft text-sm text-slate-900 shadow-2xl">
+          <header className={`bg-navy px-5 text-white ${tab === "inicio" ? "pb-10 pt-5" : "py-4"}`}>
+            <div className="flex items-center justify-between">
+              <Image src="/brand/logo-blanco.png" alt="RETORNIX" width={130} height={25} />
+              <button onClick={() => setOpen(false)} aria-label="Cerrar"><X size={20} /></button>
+            </div>
+            {tab === "inicio" && <h2 className="mt-8 text-2xl font-extrabold">Hola {name}<span className="block text-teal">¿Cómo podemos ayudarte?</span></h2>}
+          </header>
+
+          <div className="flex-1 space-y-3 overflow-y-auto p-4">
+            {tab === "inicio" && (
+              <>
+                {rows[0] && (
+                  <button onClick={() => setTab("tickets")} className={`block w-full text-left ${card}`}>
+                    <strong>Ticket reciente</strong>
+                    <span className="mt-1 block">{rows[0].subject}</span>
+                    <span className="text-slate-500">{statusNames[rows[0].status]}</span>
+                  </button>
+                )}
+                <button onClick={() => setTab("mensajes")} className={`flex w-full items-center justify-between text-left font-bold ${card}`}>
+                  Envíanos un mensaje <ChevronRight className="text-brand" size={20} />
+                </button>
+              </>
+            )}
+
+            {tab === "mensajes" && (
+              <>
+                <p className="w-fit rounded-xl bg-white px-4 py-3 shadow-sm">¿Cómo te podemos ayudar hoy?</p>
+                <p className="text-xs text-slate-500">Asistente RETORNIX, respuestas automáticas</p>
+                <div className="flex flex-wrap justify-end gap-2">
+                  {topics.map(([t]) => (
+                    <button key={t} onClick={() => setTopic(t)} aria-pressed={topic === t} className="rounded-full border border-brand/30 bg-white px-4 py-2 text-brand aria-pressed:bg-brand aria-pressed:text-white">{t}</button>
+                  ))}
+                </div>
+                {answer && <p role="status" className="rounded-xl bg-white px-4 py-3 shadow-sm">{answer}</p>}
+                <button onClick={() => setTab("tickets")} className="w-full rounded-lg bg-brand py-2.5 font-bold text-white">Hablar con el equipo</button>
+              </>
+            )}
+
+            {tab === "tickets" && (
+              <>
+                <form onSubmit={send} className={`space-y-3 ${card}`}>
+                  <label className="block">Tipo
+                    <select name="kind" className={input}><option>Ayuda</option><option>Consulta</option><option>Problema</option></select>
+                  </label>
+                  <label className="block">Asunto<input key={topic} name="subject" defaultValue={topic} required maxLength={150} className={input} /></label>
+                  <label className="block">Cuéntanos qué pasa<textarea name="message" required maxLength={2000} rows={3} className={input} /></label>
+                  <label className="block">Foto o evidencia<input name="photo" type="file" accept="image/jpeg,image/png,image/webp,application/pdf" className={input} /></label>
+                  {message && <p role="status">{message}</p>}
+                  <button disabled={busy} className="w-full rounded-lg bg-brand py-2.5 font-bold text-white disabled:opacity-60">Enviar</button>
+                </form>
+                {rows.map((r) => (
+                  <Link key={r.id} href="/panel/soporte" onClick={() => setOpen(false)} className={`block ${card}`}>
+                    <strong>{r.subject}</strong>
+                    <span className="block text-slate-500">{statusNames[r.status]}</span>
+                  </Link>
+                ))}
+              </>
+            )}
+          </div>
+
+          <nav className="grid grid-cols-3 border-t border-slate-200 bg-white">
+            {tabs.map(([id, text, Icon]) => (
+              <button key={id} onClick={() => setTab(id)} aria-current={tab === id} className={`flex flex-col items-center gap-1 py-3 ${tab === id ? "font-bold text-brand" : "text-slate-500"}`}>
+                <Icon size={20} aria-hidden />
+                {text}
+              </button>
+            ))}
+          </nav>
+        </section>
+      )}
+      <button
+        onClick={() => { if (!open) load(); setOpen(!open); }}
+        aria-label={open ? "Cerrar ayuda" : "Abrir ayuda"}
+        aria-expanded={open}
+        className="fixed bottom-5 right-5 z-[110] grid size-14 place-items-center rounded-full bg-brand text-white shadow-lg ring-2 ring-teal"
+      >
+        {open ? <X size={28} aria-hidden /> : <MessageSquareText size={28} aria-hidden />}
+      </button>
+    </>
+  );
+}

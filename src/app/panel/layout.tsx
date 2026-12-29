@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { Suspense, type ReactNode } from "react";
 import { Logo } from "../../components/app/Logo";
 import { signOut } from "../ingresar/actions";
+import { SupportButton } from "../../components/app/SupportButton";
 import { Nav } from "../../components/app/Nav";
 
 export const metadata: Metadata = { title: "Panel | RETORNIX", robots: { index: false, follow: false } };
@@ -25,6 +26,7 @@ export default function PanelLayout({ children }: { children: ReactNode }) {
           </form>
         </header>
         <main className="flex-1 overflow-y-auto p-5 md:p-8">{children}</main>
+        <SupportButton />
       </div>
     </div>
   );
