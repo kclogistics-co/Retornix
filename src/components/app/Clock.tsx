@@ -12,14 +12,17 @@ export function Clock({ country }: { country: string }) {
   }, []);
 
   if (!now) return null;
+  const date = now.toLocaleDateString("es-CO", { weekday: "long", day: "numeric", month: "long", year: "numeric" });
   return (
-    <div className="flex items-center gap-2 text-xs font-bold text-slate-700 sm:text-sm">
+    <div className="flex items-center gap-3 rounded-xl border border-slate-200 px-3 py-1.5">
       {country && (
         // eslint-disable-next-line @next/next/no-img-element
-        <img src={`https://flagcdn.com/w40/${country.toLowerCase()}.png`} alt={country} width={24} />
+        <img src={`https://flagcdn.com/w80/${country.toLowerCase()}.png`} alt={country} className="h-5 w-7 rounded-sm object-cover shadow" />
       )}
-      <span>{now.toLocaleDateString("es-CO", { day: "numeric", month: "short", year: "numeric" })}</span>
-      <span>{now.toLocaleTimeString("es-CO", { hour: "numeric", minute: "2-digit" })}</span>
+      <div className="border-l border-slate-200 pl-3 leading-tight text-slate-700">
+        <p className="text-sm font-extrabold tabular-nums">{now.toLocaleTimeString("es-CO", { hour: "2-digit", minute: "2-digit" })}</p>
+        <p className="hidden text-xs text-slate-500 md:block">{date.charAt(0).toUpperCase() + date.slice(1)}</p>
+      </div>
     </div>
   );
 }

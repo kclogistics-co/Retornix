@@ -5,6 +5,7 @@ import { createClient } from "@/lib/supabase/server";
 
 const links = [
   ["/panel/perfil", "Mi perfil"],
+  ["/panel/configuracion#foto", "Cambiar foto o logo"],
   ["/panel/perfil#clave", "Cambiar contrase\u00f1a"],
   ["/panel/configuracion", "Configuraci\u00f3n"],
   ["/panel/soporte", "Soporte"],
@@ -15,10 +16,11 @@ export async function UserMenu() {
   const db = await createClient();
   const { data } = await db.auth.getUser();
   const name = String(data.user?.user_metadata?.firstName || data.user?.email?.split("@")[0] || "Usuario");
+  const { data: company } = await db.from("companies").select("logo").limit(1).maybeSingle();
   return (
     <details className="relative">
       <summary className="flex cursor-pointer list-none items-center gap-2 text-sm font-bold text-slate-700">
-        <span className="flex size-8 items-center justify-center rounded-full bg-brand text-white">{name[0].toUpperCase()}</span>
+        {company?.logo ? <img src={company.logo} alt="" className="size-9 rounded-full border border-slate-200 bg-[#ffffff] object-contain" /> : <span className="flex size-8 items-center justify-center rounded-full bg-brand text-white">{name[0].toUpperCase()}</span>}
         {name}
         <span aria-hidden>&#9662;</span>
       </summary>
