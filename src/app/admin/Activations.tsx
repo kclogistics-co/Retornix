@@ -1,4 +1,5 @@
 import { revalidatePath } from "next/cache";
+import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
 
 type Company = { id: string; name: string; email: string | null; plan: string | null; expires: string | null; active: boolean };
@@ -11,16 +12,17 @@ async function activate(form: FormData) {
     cid: form.get("cid"), new_plan: form.get("plan"), amount: Number(form.get("amount")),
     method: form.get("method"), reference: form.get("reference"),
   });
-  if (error) throw new Error("No se pudo activar. Revisa que la referencia no este repetida.");
+  if (error) redirect("/admin/facturacion?q=" + encodeURIComponent(error.code === "23505" ? "Esa referencia de pago ya fue usada." : "No se pudo activar: " + error.message));
   revalidatePath("/admin/facturacion");
 }
 
-export async function Activations() {
+export async function Activations({ aviso }: { aviso: string }) {
   const db = await createClient();
   const { data, error } = await db.rpc("admin_subscriptions");
   if (error) return <p role="alert">No se pudo cargar. Revisa el SQL 009.</p>;
   return (
     <div className="space-y-3 text-sm">
+      {aviso && <p role="alert" className="font-bold text-red-600">{aviso}</p>}
       {(data as Company[]).map((c) => (
         <form key={c.id} action={activate} className="flex flex-wrap items-center gap-2 rounded-xl border border-slate-200 bg-white p-4">
           <p className="w-full"><b>{c.name}</b> {c.email} | {c.plan ? `${c.plan}, ${c.active ? "activa" : "vencida"}, vence ${c.expires}` : "pendiente"}</p>

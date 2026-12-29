@@ -90,7 +90,7 @@ async function Records({ section }: { section: string }) {
 }
 
 export function Module({ section, q, page }: { section: string; q: string; page: number }) {
-  if (section === "facturacion") return <Activations />;
+  if (section === "facturacion") return <Activations aviso={q} />;
   if (reports.includes(section)) return <Report section={section} q={q} page={page} />;
   if (Object.hasOwn(forms, section)) return <Records section={section} />;
   const [text, href, label] = notes[section];
