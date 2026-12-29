@@ -22,10 +22,12 @@ async function Content() {
   const sum = (key: "return_cost" | "product_cost" | "ad_cost" | "admin_cost" | "recovered") => rows.reduce((t, r) => t + Number(r[key] ?? 0), 0);
   // Pérdida real: solo gastos. El precio de venta no cobrado no se suma.
   const lost = rows.reduce((t, r) => t + Math.max(Number(r.return_cost ?? 0) + Number(r.product_cost ?? 0) + Number(r.ad_cost ?? 0) + Number(r.admin_cost ?? 0) - Number(r.recovered ?? 0), 0), 0);
-  const breakdown = [
-    ["Fletes", sum("return_cost")], ["Producto perdido (precio proveedor)", sum("product_cost")],
-    ["Publicidad", sum("ad_cost")], ["Gastos administrativos", sum("admin_cost")], ["Menos: recuperado", -sum("recovered")],
-  ] as const;
+  const parts: [string, number, string][] = [
+    ["Fletes", sum("return_cost"), "#2563eb"], ["Producto perdido (precio proveedor)", sum("product_cost"), "#8b5cf6"],
+    ["Publicidad", sum("ad_cost"), "#f0b04f"], ["Gastos administrativos", sum("admin_cost"), "#14b8a6"],
+  ];
+  const total = parts.reduce((t, [, v]) => t + v, 0);
+  const gross = Math.max(total, 1);
   const unsold = rows.reduce((t, r) => t + Number(r.value ?? 0), 0);
   const returnedOrders = new Set(rows.map((r) => r.order_id).filter(Boolean)).size;
 
@@ -36,7 +38,6 @@ async function Content() {
     ["Valor recuperado", pesos.format(sum("recovered") + Number(claims.data?.recovered ?? 0)), "Recuperación registrada"],
   ];
   const extra = [
-    ["Ventas no cobradas (no es pérdida)", pesos.format(unsold)],
     ["Total de pedidos", orders.count ?? "Sin datos"],
     ["Tasa de devoluciones (pedidos asociados)", orders.count ? `${((returnedOrders / orders.count) * 100).toFixed(1)} %` : "Sin datos"],
     ["Reclamaciones pendientes", claims.data?.pending ?? "Sin datos"],
@@ -79,12 +80,6 @@ async function Content() {
         ))}
       </div>
 
-      <section className={card}>
-        <h2 className="font-bold">Pérdida real desglosada</h2>
-        {breakdown.map(([label, value]) => <p key={label} className="mt-2 flex justify-between gap-3 text-sm"><span>{label}</span><span>{pesos.format(value)}</span></p>)}
-        <p className="mt-3 flex justify-between gap-3 border-t border-slate-200 pt-3 text-lg font-extrabold"><span>Pérdida real</span><span>{pesos.format(lost)}</span></p>
-      </section>
-
       <div className="grid gap-4 lg:grid-cols-[1.6fr_1fr]">
         <section className={card}>
           <h2 className="font-bold">Devoluciones de los últimos 6 meses</h2>
@@ -110,6 +105,44 @@ async function Content() {
           </div>
         </section>
       </div>
+
+      <section className="overflow-hidden rounded-xl border border-slate-200 bg-white">
+        <header className="flex flex-wrap items-end justify-between gap-4 bg-[#0B1B33] px-6 py-5 text-white">
+          <div>
+            <p className="text-xs font-bold uppercase tracking-widest text-[#2DD4BF]">Informe financiero</p>
+            <h2 className="mt-1 text-lg font-extrabold">Pérdida real desglosada</h2>
+            <p className="text-xs text-slate-300">{rows.length} devoluciones · valores en pesos colombianos</p>
+          </div>
+          <div className="text-right">
+            <p className="text-xs uppercase tracking-wider text-slate-300">Pérdida neta</p>
+            <p className="text-3xl font-extrabold tabular-nums">{pesos.format(lost)}</p>
+            <p className="text-xs text-slate-300">{pesos.format(rows.length ? lost / rows.length : 0)} promedio por caso</p>
+          </div>
+        </header>
+        <div className="px-6 py-5">
+          <div className="flex h-3 overflow-hidden rounded-full bg-slate-100" aria-hidden>
+            {parts.map(([label, value, color]) => <div key={label} style={{ width: `${(value / gross) * 100}%`, background: color }} />)}
+          </div>
+          <table className="mt-4 w-full text-sm">
+            <thead className="text-xs uppercase tracking-wider text-slate-500">
+              <tr><th className="py-2 text-left font-semibold">Concepto</th><th className="py-2 text-right font-semibold">Participación</th><th className="py-2 text-right font-semibold">Valor</th></tr>
+            </thead>
+            <tbody className="tabular-nums">
+              {parts.map(([label, value, color]) => (
+                <tr key={label} className="border-t border-slate-200">
+                  <td className="py-3"><span className="mr-3 inline-block size-2.5 rounded-sm" style={{ background: color }} />{label}</td>
+                  <td className="py-3 text-right text-slate-500">{((value / gross) * 100).toFixed(1)} %</td>
+                  <td className="py-3 text-right font-semibold">{pesos.format(value)}</td>
+                </tr>
+              ))}
+              <tr className="border-t border-slate-200 font-bold"><td className="py-3" colSpan={2}>Gasto total</td><td className="py-3 text-right">{pesos.format(total)}</td></tr>
+              <tr className="border-t border-slate-200"><td className="py-3" colSpan={2}>Recuperado</td><td className="py-3 text-right font-semibold text-emerald-600">- {pesos.format(sum("recovered"))}</td></tr>
+              <tr className="border-t-2 border-slate-400 text-base font-extrabold"><td className="py-3" colSpan={2}>Pérdida neta</td><td className="py-3 text-right text-rose-600">{pesos.format(lost)}</td></tr>
+            </tbody>
+          </table>
+          <p className="mt-2 text-xs text-slate-500">Ventas no cobradas: {pesos.format(unsold)}. Es ingreso que no entró y no se suma a la pérdida.</p>
+        </div>
+      </section>
 
       <section className={card}>
         <h2 className="font-bold">Actividad reciente</h2>
