@@ -38,11 +38,11 @@ export function Frame({ email, children }: { email: string; children: ReactNode 
   return (
     <div className="fixed inset-0 z-[100] flex flex-col overflow-hidden bg-soft text-navy md:flex-row">
       <aside className="shrink-0 bg-navy md:w-64 md:overflow-y-auto">
-        <div className="px-5 pt-5"><Image src="/brand/logo-blanco.png" alt="RETORNIX" width={160} height={30} priority /></div>
+        <div className="hidden px-5 pt-5 md:block"><Image src="/brand/logo-blanco.png" alt="RETORNIX" width={160} height={30} priority /></div>
         <Collapse><Menu /></Collapse>
       </aside>
       <div className="flex min-h-0 min-w-0 flex-1 flex-col">
-        <header className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-200 bg-white px-5 py-3">
+        <header className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-200 bg-white py-3 pl-14 pr-3 md:px-5">
           <Crumbs />
           <div className="flex items-center gap-3 text-sm">
             <span>{email}</span>

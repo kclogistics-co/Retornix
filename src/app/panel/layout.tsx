@@ -17,7 +17,7 @@ export default function PanelLayout({ children }: { children: ReactNode }) {
   return (
     <div className="fixed inset-0 z-[100] flex flex-col overflow-hidden bg-slate-50 text-slate-900 md:flex-row">
       <aside className="shrink-0 bg-[#0B1B33] md:w-64 md:overflow-y-auto">
-        <div className="px-5 pt-4 md:pb-2 md:pt-5">
+        <div className="hidden px-5 md:block md:pb-2 md:pt-5">
           <Logo />
         </div>
         <Collapse>
@@ -28,7 +28,7 @@ export default function PanelLayout({ children }: { children: ReactNode }) {
         </Collapse>
       </aside>
       <div className="flex min-h-0 min-w-0 flex-1 flex-col">
-        <header className="flex items-center justify-between gap-4 border-b border-slate-200 bg-white px-5 py-3">
+        <header className="flex items-center justify-between gap-4 border-b border-slate-200 bg-white py-3 pl-14 pr-3 md:px-5">
           <p className="hidden text-sm text-slate-600 md:block">Detecta pérdidas. Recupera rentabilidad.</p>
           <div className="ml-auto flex items-center gap-4"><Suspense><LocalTime /></Suspense><Suspense><UserMenu /></Suspense></div>
         </header>
