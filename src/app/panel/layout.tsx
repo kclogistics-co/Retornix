@@ -9,6 +9,7 @@ import { Nav } from "../../components/app/Nav";
 import { PlanGate } from "../../components/app/PlanGate";
 
 import { UserMenu } from "../../components/app/UserMenu";
+import { LocalTime } from "../../components/app/LocalTime";
 export const metadata: Metadata = { title: "Panel | RETORNIX", robots: { index: false, follow: false } };
 
 export default function PanelLayout({ children }: { children: ReactNode }) {
@@ -26,7 +27,7 @@ export default function PanelLayout({ children }: { children: ReactNode }) {
       <div className="flex min-h-0 min-w-0 flex-1 flex-col">
         <header className="flex items-center justify-between gap-4 border-b border-slate-200 bg-white px-5 py-3">
           <p className="text-sm text-slate-600">Detecta pérdidas. Recupera rentabilidad.</p>
-          <Suspense><UserMenu /></Suspense>
+          <div className="ml-auto flex items-center gap-4"><Suspense><LocalTime /></Suspense><Suspense><UserMenu /></Suspense></div>
         </header>
         <Notice />
         <main className="flex-1 overflow-y-auto p-5 md:p-8"><Suspense><PlanGate>{children}</PlanGate></Suspense></main>

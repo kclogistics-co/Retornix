@@ -1,6 +1,6 @@
 "use client";
 import { useEffect, useState } from "react";
-import { Moon, Sun } from "lucide-react";
+
 
 const d = 'html[data-theme="dark"]';
 const css = `
@@ -15,6 +15,8 @@ ${d} main [class*="text-slate-"]{color:#9fadc8}
 ${d} main .text-navy,${d} main [class*="text-[#0"]{color:#e5ecfa}
 ${d} main input,${d} main select,${d} main textarea{background:#0f172c;color:#e5ecfa;border-color:#33436b}
 ${d} main tbody tr:hover{background:#1a2542}
+${d} header details div{background:#121b31}
+${d} header details div a:hover{background:#1a2542}
 `;
 
 export function ThemeToggle() {
@@ -36,10 +38,7 @@ export function ThemeToggle() {
   return (
     <>
       <style>{css}</style>
-      <button onClick={() => setDark(!dark)} className="fixed right-40 top-2 z-50 flex items-center gap-2 rounded-lg border border-slate-300 bg-[#0B1B33] px-3 py-1.5 text-sm font-bold text-white">
-        {dark ? <Sun size={16} /> : <Moon size={16} />}
-        {dark ? "Modo claro" : "Modo oscuro"}
-      </button>
+      
     </>
   );
 }

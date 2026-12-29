@@ -1,5 +1,6 @@
 import { signOut } from "../../app/ingresar/actions";
 import { ClearCache } from "./ClearCache";
+import { ThemeItem } from "./ThemeItem";
 import { createClient } from "@/lib/supabase/server";
 
 const links = [
@@ -23,6 +24,7 @@ export async function UserMenu() {
       </summary>
       <div className="absolute right-0 z-50 mt-2 w-56 rounded-xl border border-slate-200 bg-white py-2 shadow-xl">
         {links.map(([href, text]) => <a key={href} href={href} className={item}>{text}</a>)}
+        <ThemeItem className={item} />
         <ClearCache className={item} />
         <form action={signOut}>
           <button className={item}>Cerrar sesi&oacute;n</button>
