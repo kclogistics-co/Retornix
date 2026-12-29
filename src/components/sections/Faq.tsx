@@ -9,7 +9,7 @@ const faqs = [
   ["¿Puedo conocer cuánto dinero pierde mi empresa?", "El objetivo es calcularlo a partir de los costos que registres. La precisión dependerá de que la información esté completa."],
   ["¿RETORNIX permite trabajar con varios usuarios?", "Está previsto que cada empresa tenga usuarios con distintos roles y permisos."],
   ["¿Cómo puedo solicitar una demostración?", "El formulario de solicitud estará disponible próximamente."],
-  ["¿Qué planes ofrece RETORNIX?", "Starter cuesta US$44 al mes. Growth (US$89) y Business (US$179) estarán disponibles próximamente."],
+  ["¿Qué planes ofrece RETORNIX?", "Starter cuesta USD $19 al mes. Growth (USD $49) y Business (USD $99) estarán disponibles próximamente."],
   ["¿Mis datos empresariales están protegidos?", "La arquitectura contempla separar los datos de cada empresa y controlar el acceso. Se deberá verificar antes del lanzamiento."],
 ];
 
