@@ -1,12 +1,13 @@
 "use client";
 
 import Image from "next/image";
-import Link from "next/link";
+
 import { useRouter } from "next/navigation";
 import { useState, type FormEvent } from "react";
 import { ChevronRight, Home, MessageSquare, MessageSquareText, Send, Ticket, X } from "lucide-react";
 import { answers, welcome } from "@/config/assistant";
 import { createClient } from "@/lib/supabase/client";
+import { TicketChat } from "./TicketChat";
 
 const topics = [
   ["Soy nuevo", "Primero crea tu empresa en Pedidos. Después registra tus pedidos y, cuando algo vuelva, la devolución."],
@@ -31,6 +32,7 @@ type Row = { id: string; subject: string; status: string };
 export function SupportButton({ ai }: { ai: boolean }) {
   const router = useRouter();
   const [open, setOpen] = useState(false);
+  const [ticket, setTicket] = useState("");
   const [tab, setTab] = useState<"inicio" | "mensajes" | "tickets">("inicio");
   const [name, setName] = useState("");
   const [rows, setRows] = useState<Row[]>([]);
@@ -114,11 +116,12 @@ export function SupportButton({ ai }: { ai: boolean }) {
             {tab === "inicio" && <h2 className="mt-8 text-2xl font-extrabold">Hola {name}<span className="block text-teal">¿Cómo podemos ayudarte?</span></h2>}
           </header>
 
+          {ticket ? <TicketChat key={ticket} id={ticket} onBack={() => { setTicket(""); load(); }} /> : <>
           <div className="flex-1 space-y-3 overflow-y-auto p-4">
             {tab === "inicio" && (
               <>
                 {rows[0] && (
-                  <button onClick={() => setTab("tickets")} className={`block w-full text-left ${card}`}>
+                  <button onClick={() => { setTab("tickets"); setTicket(rows[0].id); }} className={`block w-full text-left ${card}`}>
                     <strong>Ticket reciente</strong>
                     <span className="mt-1 block">{rows[0].subject}</span>
                     <span className="text-slate-500">{statusNames[rows[0].status]}</span>
@@ -162,10 +165,10 @@ export function SupportButton({ ai }: { ai: boolean }) {
                   <button disabled={busy} className="w-full rounded-lg bg-brand py-2.5 font-bold text-white disabled:opacity-60">Enviar</button>
                 </form>
                 {rows.map((r) => (
-                  <Link key={r.id} href="/panel/soporte" onClick={() => setOpen(false)} className={`block ${card}`}>
+                  <button key={r.id} onClick={() => setTicket(r.id)} className={`block w-full text-left ${card}`}>
                     <strong>{r.subject}</strong>
                     <span className="block text-slate-500">{statusNames[r.status]}</span>
-                  </Link>
+                  </button>
                 ))}
               </>
             )}
@@ -178,9 +181,11 @@ export function SupportButton({ ai }: { ai: boolean }) {
             </form>
           )}
 
+          </>}
+
           <nav className="grid grid-cols-3 border-t border-slate-200 bg-white">
             {tabs.map(([id, text, Icon]) => (
-              <button key={id} onClick={() => setTab(id)} aria-current={tab === id} className={`flex flex-col items-center gap-1 py-3 ${tab === id ? "font-bold text-brand" : "text-slate-500"}`}>
+              <button key={id} onClick={() => { setTicket(""); setTab(id); }} aria-current={tab === id} className={`flex flex-col items-center gap-1 py-3 ${tab === id ? "font-bold text-brand" : "text-slate-500"}`}>
                 <Icon size={20} aria-hidden />
                 {text}
               </button>
