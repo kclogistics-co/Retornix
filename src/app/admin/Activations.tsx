@@ -1,8 +1,9 @@
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
+import { block, destroy, unblock } from "./clients";
 import { createClient } from "@/lib/supabase/server";
 
-type Company = { id: string; name: string; email: string | null; plan: string | null; expires: string | null; active: boolean };
+type Company = { id: string; name: string; email: string | null; plan: string | null; expires: string | null; active: boolean; blocked: boolean };
 const control = "rounded-lg border border-slate-300 px-2 py-1";
 
 async function activate(form: FormData) {
@@ -36,6 +37,10 @@ export async function Activations({ aviso }: { aviso: string }) {
           </select>
           <input name="reference" required minLength={3} maxLength={80} placeholder="Referencia del pago" className={control} />
           <button className="rounded-lg bg-brand px-4 py-1.5 font-bold text-white">Activar 30 d&iacute;as</button>
+          {c.blocked && <b className="text-red-600">Bloqueada</b>}
+          <button formAction={c.blocked ? unblock : block} formNoValidate className={control}>{c.blocked ? "Desbloquear" : "Bloquear"}</button>
+          <label className="flex items-center gap-1"><input type="checkbox" name="confirmar" /> Confirmo eliminar</label>
+          <button formAction={destroy} formNoValidate className="rounded-lg border border-red-600 px-3 py-1 text-red-600">Eliminar</button>
         </form>
       ))}
     </div>
