@@ -10,6 +10,7 @@ export async function reply(form: FormData) {
   const { error } = await db.from("ticket_messages").insert(data);
   if (error) throw new Error("No se pudo enviar la respuesta.");
   revalidatePath("/panel/soporte");
+  revalidatePath("/admin/soporte");
 }
 
 export async function manage(form: FormData) {
@@ -20,4 +21,5 @@ export async function manage(form: FormData) {
   const { error } = await db.from("tickets").update(changes).eq("id", id);
   if (error) throw new Error("No se pudo actualizar el ticket.");
   revalidatePath("/panel/soporte");
+  revalidatePath("/admin/soporte");
 }

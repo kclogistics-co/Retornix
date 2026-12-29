@@ -13,10 +13,11 @@ export function Menu() {
       {groups.map((g) => (
         <div key={g.title} className="flex shrink-0 gap-1 md:block">
           <p className="hidden px-3 pb-1 text-xs font-bold text-teal md:block">{g.title}</p>
-          {g.items.map(([slug, name]) => {
+          {g.items.map(([slug, name, Icon]) => {
             const href = slug ? `/admin/${slug}` : "/admin";
             return (
-              <Link key={href} href={href} aria-current={path === href ? "page" : undefined} className={`block whitespace-nowrap rounded-lg px-3 py-2 text-sm ${path === href ? "bg-brand font-bold text-white" : "text-white/75 hover:bg-white/10"}`}>
+              <Link key={href} href={href} aria-current={path === href ? "page" : undefined} className={`flex items-center gap-3 whitespace-nowrap rounded-lg px-3 py-2 text-sm ${path === href ? "bg-brand font-bold text-white" : "text-white/75 hover:bg-white/10"}`}>
+                <Icon size={18} aria-hidden />
                 {name}
               </Link>
             );

@@ -3,6 +3,7 @@ import { Suspense, type ReactNode } from "react";
 import { Logo } from "../../components/app/Logo";
 import { signOut } from "../ingresar/actions";
 import { SupportButton } from "../../components/app/SupportButton";
+import { AdminLink } from "../../components/app/AdminLink";
 import { Nav } from "../../components/app/Nav";
 
 export const metadata: Metadata = { title: "Panel | RETORNIX", robots: { index: false, follow: false } };
@@ -14,6 +15,7 @@ export default function PanelLayout({ children }: { children: ReactNode }) {
         <div className="px-5 pt-4 md:pb-2 md:pt-5">
           <Logo />
         </div>
+        <AdminLink />
         <Suspense>
           <Nav />
         </Suspense>
