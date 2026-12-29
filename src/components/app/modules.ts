@@ -1,7 +1,8 @@
-import { LayoutDashboard, ShoppingCart, ClipboardCheck, Undo2, FileWarning, Truck, TrendingUp, Boxes, Sparkles, Zap, FileText, Plug, Users, Settings } from "lucide-react";
+import { Home, LayoutDashboard, ShoppingCart, ClipboardCheck, Undo2, FileWarning, Truck, TrendingUp, Boxes, Sparkles, Zap, FileText, Plug, Users, Settings } from "lucide-react";
 
 export const modules = [
-  { slug: "", name: "Dashboard", icon: LayoutDashboard },
+  { slug: "", name: "Inicio", icon: Home },
+  { slug: "dashboard", name: "Dashboard", icon: LayoutDashboard },
   { slug: "pedidos", name: "Pedidos", icon: ShoppingCart },
   { slug: "confirmacion", name: "Confirmar pedido", icon: ClipboardCheck },
   { slug: "devoluciones", name: "Devoluciones", icon: Undo2 },
