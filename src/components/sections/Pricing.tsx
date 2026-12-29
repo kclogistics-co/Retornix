@@ -2,24 +2,24 @@ import { Check, Minus } from "lucide-react";
 
 const plans = [
   {
-    name: "STARTER", price: "$149.000", available: true, ideal: "Ideal para empezar a controlar tus devoluciones",
+    name: "STARTER", price: "US$44", available: true, ideal: "Ideal para empezar a controlar tus devoluciones",
     text: "Controla tus devoluciones y empieza a recuperar la rentabilidad de tu tienda.", heading: "¿Qué incluye?",
     features: ["Panel de control general", "Gestión de devoluciones", "Registro de pedidos devueltos", "Seguimiento de estados de devolución", "Clasificación por motivos de devolución", "Registro de pérdidas comerciales", "Indicadores básicos de rentabilidad", "Reportes básicos de operaciones", "Historial de movimientos", "Gestión de una tienda online", "Un usuario administrador", "Soporte estándar"],
   },
   {
-    name: "GROWTH", price: "$299.000", available: false, ideal: "Ideal para negocios en crecimiento",
+    name: "GROWTH", price: "US$89", available: false, ideal: "Ideal para negocios en crecimiento",
     text: "Automatiza tus operaciones, identifica pérdidas y recupera más rentabilidad.", heading: "Todo lo de Starter, más:",
     features: ["Analítica avanzada de devoluciones", "Automatización de procesos", "Gestión avanzada de reclamaciones", "Identificación de patrones de pérdidas", "Análisis de rentabilidad", "Seguimiento de dinero recuperado", "Integraciones adicionales", "Reportes avanzados", "Exportación de información", "Gestión de hasta 3 tiendas", "Hasta 5 usuarios", "Soporte prioritario"],
   },
   {
-    name: "BUSINESS", price: "$599.000", available: false, ideal: "Ideal para empresas consolidadas",
+    name: "BUSINESS", price: "US$179", available: false, ideal: "Ideal para empresas consolidadas",
     text: "Control empresarial, inteligencia artificial y automatización avanzada para operaciones de gran volumen.", heading: "Todo lo de Growth, más:",
     features: ["Inteligencia artificial avanzada", "Análisis predictivo de devoluciones", "Detección inteligente de pérdidas", "Recomendaciones de recuperación de rentabilidad", "Automatizaciones personalizadas", "Gestión de múltiples tiendas", "API y Webhooks", "Integraciones avanzadas", "Analítica empresarial", "Reportes personalizados", "Gestión avanzada de usuarios y permisos", "Historial completo de operaciones", "Exportación avanzada de datos", "Soporte prioritario avanzado"],
   },
 ];
 
 const rows: [string, ...string[]][] = [
-  ["Precio mensual", "$149.000", "$299.000", "$599.000"],
+  ["Precio mensual", "US$44", "US$89", "US$179"],
   ["Tiendas", "1", "3", "10"],
   ["Usuarios", "1", "5", "15"],
   ["Devoluciones al mes", "300", "1.500", "5.000"],
@@ -42,7 +42,7 @@ export default function Pricing() {
             <h3 className={`text-sm font-extrabold ${p.available ? "text-teal" : "text-brand"}`}>{p.name}{!p.available && " · Próximamente"}</h3>
             <p className="mt-3 min-h-18 text-sm opacity-80">{p.text}</p>
             <p className="mt-6 text-4xl font-extrabold">{p.price}</p>
-            <p className="text-sm opacity-70">COP / mes</p>
+            <p className="text-sm opacity-70">USD / mes</p>
             <a href={p.available ? "/registro" : "#contacto"} className="mt-6 block rounded-lg bg-brand px-4 py-3 text-center text-sm font-bold text-white">
               {p.available ? "Comenzar con Starter" : "Quiero saber más"}
             </a>
