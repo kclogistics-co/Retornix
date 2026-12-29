@@ -5,7 +5,8 @@ import { removeProduct, saveOrder, saveProduct, setStatus } from "./actions";
 export type Product = { id: string; name: string; cost: number; prices: Record<string, number> };
 export type Order = { id: string; order_date: string; customer: string; phone: string; address: string; city: string; detail: string; note: string; price: number; status: string };
 
-const states = ["Pendiente", "Confirmado", "Despachado", "Entregado", "Cancelado"];
+const states = ["Pendiente", "Confirmado", "Despachado", "Entregado", "No entregado", "Devuelto", "Cancelado"];
+export type Initial = Omit<Order, "id"> & { order_id: string };
 const money = (n: number) => "$" + Number(n).toLocaleString("es-CO");
 const card = "rounded-xl border border-slate-200 bg-white p-5 text-sm";
 const field = "mt-1 block w-full rounded-md border border-slate-300 px-3 py-2 font-normal";
@@ -54,7 +55,7 @@ function ProductForm({ product, onDone }: { product?: Product; onDone: (m: strin
   );
 }
 
-export function Confirm({ products, orders, returnPhones }: { products: Product[]; orders: Order[]; returnPhones: string[] }) {
+export function Confirm({ products, orders, returnPhones, initial }: { products: Product[]; orders: Order[]; returnPhones: string[]; initial?: Initial }) {
   const [editId, setEditId] = useState("");
   const [productId, setProductId] = useState(products[0]?.id ?? "");
   const product = products.find((p) => p.id === productId) ?? products[0];
@@ -62,13 +63,16 @@ export function Confirm({ products, orders, returnPhones }: { products: Product[
   const [combo, setCombo] = useState("");
   const n = combos.includes(combo) ? combo : combos[0] ?? "1";
   const suggested = product ? `${label(n)} de ${product.name} — tallas: ` : "";
-  const [detail, setDetail] = useState<string | null>(null);
-  const [data, setData] = useState({ order_date: today(), customer: "", phone: "", address: "", city: "", note: "", status: "Pendiente" });
-  const [text, setText] = useState("");
-  const [target, setTarget] = useState("");
+  const [detail, setDetail] = useState<string | null>(initial?.detail ?? null);
+  const [custom, setCustom] = useState<number | null>(initial ? initial.price : null);
+  const [orderId, setOrderId] = useState(initial?.order_id);
+  const [data, setData] = useState({ order_date: initial?.order_date ?? today(), customer: initial?.customer ?? "", phone: initial?.phone ?? "", address: initial?.address ?? "", city: initial?.city ?? "", note: initial?.note ?? "", status: initial?.status ?? "Pendiente" });
+  const complete = !!(initial?.phone && initial.address && initial.city);
+  const [text, setText] = useState(complete ? message({ ...initial!, id: "" }) : "");
+  const [target, setTarget] = useState(complete ? tel(initial!.phone) : "");
   const [notice, setNotice] = useState("");
   const [busy, setBusy] = useState(false);
-  const price = product?.prices[n] ?? 0;
+  const price = custom ?? product?.prices[n] ?? 0;
   const previous = data.phone.length >= 7 ? returnPhones.filter((p) => tel(p) === tel(data.phone)).length : 0;
   const show = (o: Order) => { setText(message(o)); setTarget(tel(o.phone)); };
   const bind = (k: keyof typeof data) => ({ value: data[k], onChange: (e: { target: { value: string } }) => setData({ ...data, [k]: e.target.value }), className: field });
@@ -76,13 +80,15 @@ export function Confirm({ products, orders, returnPhones }: { products: Product[
   async function save() {
     setBusy(true);
     const order = { ...data, detail: detail ?? suggested, price };
-    const problem = product ? await saveOrder(order) : "Primero agrega un producto.";
+    const problem = product || orderId ? await saveOrder({ ...order, order_id: orderId }) : "Primero agrega un producto.";
     setBusy(false);
     setNotice(problem || "Pedido guardado.");
     if (problem) return;
     show({ ...order, id: "" });
     setData({ ...data, customer: "", phone: "", address: "", city: "", note: "" });
     setDetail(null);
+    setCustom(null);
+    setOrderId(undefined);
   }
 
   return (
@@ -108,13 +114,13 @@ export function Confirm({ products, orders, returnPhones }: { products: Product[
         </div>
         {previous > 0 && <p role="alert" className="mt-3 rounded-lg bg-rose-100 p-3 font-bold text-rose-800">Cuidado: este celular ya tiene {previous} devolución(es). Confirma antes de despachar.</p>}
         <div className="mt-3 grid gap-3 font-bold sm:grid-cols-3">
-          <label>Producto<select value={product?.id ?? ""} onChange={(e) => { setProductId(e.target.value); setDetail(null); }} className={field}>{products.map((p) => <option key={p.id} value={p.id}>{p.name}</option>)}</select></label>
-          <label>Combo<select value={n} onChange={(e) => { setCombo(e.target.value); setDetail(null); }} className={field}>{combos.map((c) => <option key={c} value={c}>{label(c)} — {money(product!.prices[c])}</option>)}</select></label>
+          <label>Producto<select value={product?.id ?? ""} onChange={(e) => { setProductId(e.target.value); setDetail(null); setCustom(null); }} className={field}>{products.map((p) => <option key={p.id} value={p.id}>{p.name}</option>)}</select></label>
+          <label>Combo<select value={n} onChange={(e) => { setCombo(e.target.value); setDetail(null); setCustom(null); }} className={field}>{combos.map((c) => <option key={c} value={c}>{label(c)} — {money(product!.prices[c])}</option>)}</select></label>
           <label>Estado<select {...bind("status")}>{states.map((s) => <option key={s}>{s}</option>)}</select></label>
           <label className="sm:col-span-3">Detalle del pedido (tallas, colores, cantidades)<textarea rows={3} value={detail ?? suggested} onChange={(e) => setDetail(e.target.value)} className={field} /></label>
           <label className="sm:col-span-3">Nota (el pedido se marca en amarillo)<input placeholder="Ej: llamar antes de entregar, cambio de talla" {...bind("note")} /></label>
         </div>
-        <p className="mt-3">Precio de este pedido: <b>{money(price)}</b></p>
+        <label className="mt-3 block font-bold">Precio de este pedido<input type="number" min={0} value={price} onChange={(e) => setCustom(Number(e.target.value))} className={`${field} max-w-48`} /></label>
         <button onClick={save} disabled={busy} className={`${main} mt-2`}>{busy ? "Guardando…" : "Guardar pedido"}</button>
         {text && (
           <div className="mt-4">

@@ -1,7 +1,9 @@
+import Link from "next/link";
 import { Suspense } from "react";
 import { createClient } from "@/lib/supabase/server";
 import { updateStatus } from "./actions";
-import { CompanyForm, OrderForm } from "./Forms";
+import { CompanyForm } from "./Forms";
+import { NewOrder } from "./NewOrder";
 import { statuses } from "./statuses";
 
 type Search = Promise<{ q?: string; estado?: string }>;
@@ -18,35 +20,34 @@ async function Orders({ searchParams }: { searchParams: Search }) {
   if (!member) return <CompanyForm />;
 
   let query = db.from("orders").select("*").order("created_at", { ascending: false }).limit(100);
-  if (q) query = query.ilike("number", `%${q}%`);
+  const term = q.replace(/[^\p{L}\p{N} -]/gu, "").trim();
+  if (term) query = query.or(`number.ilike.%${term}%,customer.ilike.%${term}%,phone.ilike.%${term}%`);
   if (Object.hasOwn(statuses, estado)) query = query.eq("status", estado);
   const { data: orders, error } = await query;
 
   return (
     <div className="space-y-4">
-      <OrderForm />
+      <NewOrder />
       <form className="flex flex-wrap gap-2">
-        <input name="q" defaultValue={q} placeholder="Buscar por número" aria-label="Buscar por número" className={control} />
+        <input name="q" defaultValue={q} placeholder="Buscar por número, nombre o celular" aria-label="Buscar pedidos" className={`${control} min-w-72`} />
         <select name="estado" defaultValue={estado} aria-label="Estado" className={control}>
           <option value="">Todos los estados</option>
           {options}
         </select>
         <button className={control}>Filtrar</button>
       </form>
-      {error ? <p role="alert">No se pudieron cargar los pedidos.</p> : !orders?.length ? <p className="text-sm text-slate-600">No hay pedidos para mostrar.</p> : (
+      {error ? <p role="alert">No se pudieron cargar los pedidos. Revisa que hayas ejecutado el SQL de sincronización.</p> : !orders?.length ? <p className="text-sm text-slate-600">No hay pedidos para mostrar.</p> : (
         <div className="overflow-x-auto rounded-lg border border-slate-200 bg-white">
           <table className="w-full text-left text-sm">
             <thead className="bg-soft">
-              <tr>{["Pedido", "Fecha", "Cliente", "Producto", "Transportadora", "Valor", "Estado"].map((h) => <th key={h} className="p-3">{h}</th>)}</tr>
+              <tr>{["Pedido", "Cliente", "Producto", "Valor", "Estado", ""].map((h) => <th key={h} className="p-3">{h}</th>)}</tr>
             </thead>
             <tbody>
               {orders.map((o) => (
                 <tr key={o.id} className="border-t border-slate-200">
-                  <td className="p-3 font-semibold">{o.number}</td>
-                  <td className="p-3">{date.format(new Date(o.created_at))}</td>
-                  <td className="p-3">{o.customer}</td>
-                  <td className="p-3">{o.product}</td>
-                  <td className="p-3">{o.carrier}</td>
+                  <td className="p-3 font-semibold">{o.number}<span className="block text-xs font-normal">{date.format(new Date(o.created_at))}</span></td>
+                  <td className="p-3">{o.customer}<span className="block text-xs">{o.phone} {o.city}</span></td>
+                  <td className="p-3">{o.product}<span className="block text-xs">{o.carrier}</span></td>
                   <td className="p-3">{money.format(o.total)}</td>
                   <td className="p-3">
                     <form action={updateStatus} className="flex gap-2">
@@ -55,6 +56,7 @@ async function Orders({ searchParams }: { searchParams: Search }) {
                       <button className={control}>Guardar</button>
                     </form>
                   </td>
+                  <td className="p-3"><Link href={`/panel/confirmacion?pedido=${o.id}`} className="whitespace-nowrap rounded-md bg-emerald-800 px-3 py-2 font-bold text-white">Confirmar pedido</Link></td>
                 </tr>
               ))}
             </tbody>
