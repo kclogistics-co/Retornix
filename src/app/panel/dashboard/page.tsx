@@ -19,9 +19,14 @@ async function Content() {
   if (returns.error) return <p role="alert">No se pudieron cargar los datos.</p>;
 
   const rows = returns.data;
-  const sum = (key: "return_cost" | "recovered") => rows.reduce((t, r) => t + Number(r[key] ?? 0), 0);
-  const lost = sum("return_cost") + Number(claims.data?.lost ?? 0) +
-    rows.filter((r) => r.status === "cerrada").reduce((t, r) => t + Math.max(Number(r.value) - Number(r.recovered), 0), 0);
+  const sum = (key: "return_cost" | "product_cost" | "ad_cost" | "admin_cost" | "recovered") => rows.reduce((t, r) => t + Number(r[key] ?? 0), 0);
+  // Pérdida real: solo gastos. El precio de venta no cobrado no se suma.
+  const lost = rows.reduce((t, r) => t + Math.max(Number(r.return_cost ?? 0) + Number(r.product_cost ?? 0) + Number(r.ad_cost ?? 0) + Number(r.admin_cost ?? 0) - Number(r.recovered ?? 0), 0), 0);
+  const breakdown = [
+    ["Fletes", sum("return_cost")], ["Producto perdido (precio proveedor)", sum("product_cost")],
+    ["Publicidad", sum("ad_cost")], ["Gastos administrativos", sum("admin_cost")], ["Menos: recuperado", -sum("recovered")],
+  ] as const;
+  const unsold = rows.reduce((t, r) => t + Number(r.value ?? 0), 0);
   const returnedOrders = new Set(rows.map((r) => r.order_id).filter(Boolean)).size;
 
   const stats = [
@@ -31,7 +36,7 @@ async function Content() {
     ["Valor recuperado", pesos.format(sum("recovered") + Number(claims.data?.recovered ?? 0)), "Recuperación registrada"],
   ];
   const extra = [
-    ["Dinero perdido", pesos.format(lost)],
+    ["Ventas no cobradas (no es pérdida)", pesos.format(unsold)],
     ["Total de pedidos", orders.count ?? "Sin datos"],
     ["Tasa de devoluciones (pedidos asociados)", orders.count ? `${((returnedOrders / orders.count) * 100).toFixed(1)} %` : "Sin datos"],
     ["Reclamaciones pendientes", claims.data?.pending ?? "Sin datos"],
@@ -73,6 +78,12 @@ async function Content() {
           </div>
         ))}
       </div>
+
+      <section className={card}>
+        <h2 className="font-bold">Pérdida real desglosada</h2>
+        {breakdown.map(([label, value]) => <p key={label} className="mt-2 flex justify-between gap-3 text-sm"><span>{label}</span><span>{pesos.format(value)}</span></p>)}
+        <p className="mt-3 flex justify-between gap-3 border-t border-slate-200 pt-3 text-lg font-extrabold"><span>Pérdida real</span><span>{pesos.format(lost)}</span></p>
+      </section>
 
       <div className="grid gap-4 lg:grid-cols-[1.6fr_1fr]">
         <section className={card}>

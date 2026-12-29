@@ -1,13 +1,13 @@
 import { Suspense } from "react";
 import { createClient } from "@/lib/supabase/server";
-import { saveCosts } from "./actions";
+import { applyToAll, saveCosts } from "./actions";
 
 const pesos = new Intl.NumberFormat("es-CO", { style: "currency", currency: "COP", maximumFractionDigits: 0 });
 const card = "rounded-xl border border-slate-200 bg-white p-5";
-const fields = [["return_cost", "Flete"], ["product_cost", "Producto perdido"], ["admin_cost", "Administrativo"], ["recovered", "Recuperado"]] as const;
+const fields = [["return_cost", "Flete"], ["product_cost", "Producto perdido"], ["ad_cost", "Publicidad"], ["admin_cost", "Administrativo"], ["recovered", "Recuperado"]] as const;
 
-type Row = { id: string; reference: string; customer: string; product: string; return_cost: number; product_cost: number; admin_cost: number; recovered: number };
-const cost = (r: Row) => Number(r.return_cost) + Number(r.product_cost) + Number(r.admin_cost);
+type Row = { id: string; reference: string; customer: string; product: string; return_cost: number; product_cost: number; admin_cost: number; ad_cost: number; recovered: number };
+const cost = (r: Row) => Number(r.return_cost) + Number(r.product_cost) + Number(r.admin_cost) + Number(r.ad_cost);
 const loss = (r: Row) => Math.max(cost(r) - Number(r.recovered), 0);
 
 function Top({ title, rows, name }: { title: string; rows: Row[]; name: (r: Row) => string }) {
@@ -33,7 +33,7 @@ function Top({ title, rows, name }: { title: string; rows: Row[]; name: (r: Row)
 
 async function Content() {
   const db = await createClient();
-  const { data, error } = await db.from("returns").select("id, reference, customer, product, return_cost, product_cost, admin_cost, recovered").order("return_date", { ascending: false }).limit(1000);
+  const { data, error } = await db.from("returns").select("id, reference, customer, product, return_cost, product_cost, admin_cost, ad_cost, recovered").order("return_date", { ascending: false }).limit(1000);
   if (error) return <p role="alert">No se pudieron cargar los datos. Revisa que hayas ejecutado el SQL de rentabilidad.</p>;
   const rows = data as Row[];
   const total = (f: (r: Row) => number) => pesos.format(rows.reduce((t, r) => t + f(r), 0));
@@ -51,6 +51,12 @@ async function Content() {
         <Top title="Pérdida por producto" rows={rows} name={(r) => r.product.replace(/ x\d+$/, "")} />
         <Top title="Pérdida por cliente" rows={rows} name={(r) => r.customer} />
       </div>
+      <form action={applyToAll} className={`${card} flex flex-wrap items-end gap-3 text-sm font-semibold`}>
+        <h2 className="w-full text-base font-bold">Aplicar a todos los casos</h2>
+        <label>Publicidad por pedido<input name="ad_cost" type="number" min={0} required className="mt-1 block w-40 rounded-md border border-slate-300 px-2 py-1.5" /></label>
+        <label>Administrativo por pedido<input name="admin_cost" type="number" min={0} required className="mt-1 block w-40 rounded-md border border-slate-300 px-2 py-1.5" /></label>
+        <button className="rounded-md bg-blue-700 px-3 py-2 font-bold text-white">Aplicar a todos</button>
+      </form>
       <section className={card}>
         <h2 className="font-bold">Costos por caso</h2>
         {rows.map((r) => (

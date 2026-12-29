@@ -5,7 +5,7 @@ import { Download, Printer } from "lucide-react";
 type Row = Record<string, string | number | null | undefined>;
 const money = (n: number) => new Intl.NumberFormat("es-CO", { style: "currency", currency: "COP", maximumFractionDigits: 0 }).format(n);
 const num = (v: Row[string]) => Number(v ?? 0);
-const cost = (r: Row) => num(r.return_cost) + num(r.product_cost) + num(r.admin_cost);
+const cost = (r: Row) => num(r.return_cost) + num(r.product_cost) + num(r.admin_cost) + num(r.ad_cost);
 const columns: [string, (r: Row) => string | number][] = [
   ["Fecha", (r) => String(r.return_date)], ["Guía", (r) => String(r.reference)], ["Cliente", (r) => String(r.customer)],
   ["Celular", (r) => String(r.phone)], ["Ciudad", (r) => String(r.city)], ["Producto", (r) => String(r.product)],
