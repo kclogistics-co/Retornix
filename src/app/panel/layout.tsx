@@ -6,6 +6,7 @@ import { SupportButton } from "../../components/app/SupportButton";
 import { AdminLink } from "../../components/app/AdminLink";
 import { Notice } from "../../components/app/Notice";
 import { Nav } from "../../components/app/Nav";
+import { PlanGate } from "../../components/app/PlanGate";
 
 export const metadata: Metadata = { title: "Panel | RETORNIX", robots: { index: false, follow: false } };
 
@@ -29,7 +30,7 @@ export default function PanelLayout({ children }: { children: ReactNode }) {
           </form>
         </header>
         <Notice />
-        <main className="flex-1 overflow-y-auto p-5 md:p-8">{children}</main>
+        <main className="flex-1 overflow-y-auto p-5 md:p-8"><Suspense><PlanGate>{children}</PlanGate></Suspense></main>
         <SupportButton ai={!!process.env.ANTHROPIC_API_KEY} />
       </div>
     </div>

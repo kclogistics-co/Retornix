@@ -3,6 +3,7 @@ import { createClient } from "@/lib/supabase/server";
 import { remove, save } from "./actions";
 import { forms, notes, reports } from "./config";
 import { Delete } from "./Delete";
+import { Activations } from "./Activations";
 
 type Row = Record<string, string | number | null>;
 const control = "rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm";
@@ -89,6 +90,7 @@ async function Records({ section }: { section: string }) {
 }
 
 export function Module({ section, q, page }: { section: string; q: string; page: number }) {
+  if (section === "facturacion") return <Activations />;
   if (reports.includes(section)) return <Report section={section} q={q} page={page} />;
   if (Object.hasOwn(forms, section)) return <Records section={section} />;
   const [text, href, label] = notes[section];
