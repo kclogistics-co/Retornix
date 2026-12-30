@@ -2,6 +2,7 @@
 import { useCallback, useEffect, useRef, useState, type FormEvent } from "react";
 import { ArrowLeft, Check, Send } from "lucide-react";
 import { createClient } from "@/lib/supabase/client";
+import { Survey } from "./Survey";
 
 type Message = { id: number; from_support: boolean; body: string; created_at: string };
 type Ticket = { subject: string; message: string; email: string; status: string; assigned_to: string; photo_path: string; created_at: string };
@@ -36,7 +37,7 @@ export function TicketChat({ id, onBack }: { id: string; onBack: () => void }) {
     const timer = setInterval(load, 5000);
     return () => clearInterval(timer);
   }, [load]);
-  useEffect(() => { end.current?.scrollIntoView({ block: "nearest" }); }, [messages.length]);
+  useEffect(() => { end.current?.scrollIntoView({ block: "nearest" }); }, [messages.length, ticket?.status]);
 
   useEffect(() => {
     if (ticket?.photo_path) createClient().storage.from("soporte").createSignedUrl(ticket.photo_path, 3600).then(({ data }) => setPhoto(data?.signedUrl ?? ""));
@@ -83,6 +84,7 @@ export function TicketChat({ id, onBack }: { id: string; onBack: () => void }) {
         {ticket && <Bubble mine={!support} who={ticket.email} body={ticket.message} at={ticket.created_at} />}
         {photo && <a href={photo} target="_blank" rel="noreferrer" className="block text-center text-xs font-bold text-brand underline">Ver evidencia adjunta</a>}
         {messages.map((m) => <Bubble key={m.id} mine={m.from_support === support} who={m.from_support ? agent : ticket?.email ?? "Usuario"} body={m.body} at={m.created_at} />)}
+        {ticket?.status === "resuelto" && <Survey id={id} support={support} />}
         {error && <p role="alert" className="text-center text-xs text-rose-600">{error}</p>}
         <div ref={end} />
       </div>
