@@ -22,10 +22,11 @@ const tracking = [
   ["SERVIENTREGA", "https://www.servientrega.com/wps/portal/rastreo-envio"],
   ["TCC", "https://tcc.com.co/rastreo/"],
   ["VELOCES", "https://tracking.veloces.app/"],
+  ["KCLOGISTICS", "https://kclogistics-co-git-main-kc-logistics1.vercel.app/"],
 ];
 const trackingUrl = (carrier: string | null) => {
   const name = (carrier ?? "").toUpperCase().normalize("NFD").replace(/[^A-Z]/g, "");
-  return tracking.find(([key]) => name.includes(key))?.[1] ?? "";
+  return tracking.find(([key]) => (name === "KC" ? "KCLOGISTICS" : name).includes(key))?.[1] ?? "";
 };
 const withTracking = ["guia", "reparto", "oficina", "ultimo_aviso", "novedad"];
 const money = new Intl.NumberFormat("es-CO", { style: "currency", currency: "COP", maximumFractionDigits: 0 });
