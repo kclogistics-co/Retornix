@@ -3,6 +3,7 @@ import { Suspense } from "react";
 import { createClient } from "@/lib/supabase/server";
 import { updateStatus } from "./actions";
 import { CompanyForm } from "./Forms";
+import { TableScroll } from "./TableScroll";
 import { NewOrder } from "./NewOrder";
 import { statuses } from "./statuses";
 
@@ -37,7 +38,7 @@ async function Orders({ searchParams }: { searchParams: Search }) {
         <button className={control}>Filtrar</button>
       </form>
       {error ? <p role="alert">No se pudieron cargar los pedidos. Revisa que hayas ejecutado el SQL de sincronización.</p> : !orders?.length ? <p className="text-sm text-slate-600">No hay pedidos para mostrar.</p> : (
-        <div className="overflow-x-auto rounded-lg border border-slate-200 bg-white">
+        <TableScroll>
           <table className="w-full text-left text-sm">
             <thead className="bg-soft text-xs uppercase text-slate-500">
               <tr>{["Gu\u00eda", "Pedido", "Fecha", "Cliente", "Celular", "Ciudad", "Direcci\u00f3n", "Producto", "Transportadora", "Valor", "Costo env\u00edo", "Estado", "Acci\u00f3n"].map((h) => <th key={h} className="whitespace-nowrap px-4 py-3">{h}</th>)}</tr>
@@ -68,7 +69,7 @@ async function Orders({ searchParams }: { searchParams: Search }) {
               ))}
             </tbody>
           </table>
-        </div>
+        </TableScroll>
       )}
     </div>
   );
