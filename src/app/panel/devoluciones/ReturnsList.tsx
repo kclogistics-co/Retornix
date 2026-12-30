@@ -19,9 +19,9 @@ const clean = (s: string) => s.toLowerCase().normalize("NFD").replace(/[\u0300-\
 const label = (s: string) => statuses[s as keyof typeof statuses] ?? s;
 const tone: Record<string, string> = {
   solicitada: "bg-amber-100 text-amber-800", en_transito: "bg-violet-100 text-violet-800",
-  recibida: "bg-blue-100 text-blue-800", cerrada: "bg-emerald-100 text-emerald-800", rechazada: "bg-rose-100 text-rose-800",
+  recibida: "bg-blue-100 text-blue-800", cerrada: "bg-emerald-500 text-white", rechazada: "bg-rose-100 text-rose-800",
 };
-const Badge = ({ s }: { s: string }) => <span className={`whitespace-nowrap rounded-full px-2.5 py-1 text-xs font-bold ${tone[s] ?? "bg-slate-100"}`}>{label(s)}</span>;
+const Badge = ({ s }: { s: string }) => <span className={`whitespace-nowrap rounded-full px-2.5 py-1 text-xs font-bold uppercase ${tone[s] ?? "bg-slate-100"}`}>{label(s)}</span>;
 const field = "mt-1 w-full rounded-lg border border-slate-300 bg-white px-3 py-2 font-normal";
 
 export function ReturnsList({ rows }: { rows: Row[] }) {

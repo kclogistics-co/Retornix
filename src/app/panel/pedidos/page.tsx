@@ -11,6 +11,10 @@ type Search = Promise<{ q?: string; estado?: string }>;
 const money = new Intl.NumberFormat("es-CO", { style: "currency", currency: "COP", maximumFractionDigits: 0 });
 const date = new Intl.DateTimeFormat("es-CO", { timeZone: "America/Bogota" });
 const control = "rounded-md border border-slate-300 bg-white px-3 py-2 text-sm";
+const colors: Record<string, string> = {
+  pendiente: "!bg-amber-500", confirmado: "!bg-sky-600", en_camino: "!bg-blue-600", entregado: "!bg-emerald-500",
+  no_entregado: "!bg-orange-500", devuelto: "!bg-red-500", cancelado: "!bg-slate-500",
+};
 const options = Object.entries(statuses).map(([value, text]) => <option key={value} value={value}>{text}</option>);
 
 async function Orders({ searchParams }: { searchParams: Search }) {
@@ -60,7 +64,7 @@ async function Orders({ searchParams }: { searchParams: Search }) {
                   <td>
                     <form action={updateStatus} className="flex gap-2">
                       <input type="hidden" name="id" value={o.id} />
-                      <select key={o.status} name="status" defaultValue={o.status} aria-label={`Estado de ${o.number}`} className={control}>{options}</select>
+                      <select key={o.status} name="status" defaultValue={o.status} aria-label={`Estado de ${o.number}`} className={`cursor-pointer rounded-full border-0 px-3 py-1.5 text-xs font-bold uppercase !text-white [&>option]:bg-white [&>option]:text-slate-900 ${colors[o.status] ?? "!bg-slate-500"}`}>{options}</select>
                       <button className={control}>Guardar</button>
                     </form>
                   </td>
