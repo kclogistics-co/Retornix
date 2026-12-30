@@ -11,6 +11,7 @@ import { PlanGate } from "../../components/app/PlanGate";
 
 import { UserMenu } from "../../components/app/UserMenu";
 import { LocalTime } from "../../components/app/LocalTime";
+import { ThemeToggle } from "./ThemeToggle";
 export const metadata: Metadata = { title: "Panel | RETORNIX", robots: { index: false, follow: false } };
 
 export default function PanelLayout({ children }: { children: ReactNode }) {
@@ -34,6 +35,7 @@ export default function PanelLayout({ children }: { children: ReactNode }) {
         </header>
         <Notice />
         <main className="flex-1 overflow-y-auto p-5 md:p-8"><Suspense><PlanGate>{children}</PlanGate></Suspense></main>
+        <ThemeToggle />
         <SupportButton ai={!!process.env.ANTHROPIC_API_KEY} />
       </div>
     </div>
