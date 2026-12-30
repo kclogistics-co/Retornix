@@ -1,12 +1,18 @@
 import Link from "next/link";
 import { Suspense } from "react";
-import { CheckCheck, CircleCheck, Clock, Heart, MessageCircle, PackageCheck, Store, TriangleAlert, Truck, type LucideIcon } from "lucide-react";
+import { CheckCheck, Ban, BellRing, CircleAlert, CircleCheck, Clock, Heart, MessageCircle, PackageCheck, Store, TriangleAlert, Truck, type LucideIcon } from "lucide-react";
 import { createClient } from "@/lib/supabase/server";
 import { markSent, saveTemplate } from "./actions";
 
 const stages: Record<string, [name: string, icon: LucideIcon]> = {
   confirmacion: ["Confirmación", CircleCheck], guia: ["Guía generada", PackageCheck], reparto: ["En reparto", Truck],
-  oficina: ["Recoger en oficina", Store], gracias: ["Agradecimiento", Heart],
+  oficina: ["Reclamar en oficina", Store], ultimo_aviso: ["Último aviso", BellRing], novedad: ["Novedad", CircleAlert],
+  guia_cancelada: ["Guía cancelada", Ban], gracias: ["Agradecimiento", Heart],
+};
+const defaults: Record<string, string> = {
+  ultimo_aviso: "Hola {{nombre_cliente}}, último aviso: tu pedido {{numero_pedido}} sigue en la oficina de {{transportadora}}.\n\nGuía: {{numero_guia}}\nTotal a pagar: {{total_pedido}}\n\nRecógelo pronto para evitar que sea devuelto.",
+  novedad: "Hola {{nombre_cliente}}, tu pedido {{numero_pedido}} presenta una novedad en la entrega.\n\nGuía: {{numero_guia}}\nDirección: {{direccion}}, {{ciudad}}\n\n¿Nos confirmas tus datos para volver a intentarlo?",
+  guia_cancelada: "Hola {{nombre_cliente}}, la guía de tu pedido {{numero_pedido}} fue cancelada.\n\nEscríbenos para confirmar si deseas que lo despachemos de nuevo.",
 };
 const money = new Intl.NumberFormat("es-CO", { style: "currency", currency: "COP", maximumFractionDigits: 0 });
 const card = "rounded-2xl border border-slate-200 bg-white shadow-sm";
@@ -22,7 +28,7 @@ async function Content({ searchParams }: { searchParams: Search }) {
     db.from("message_logs").select("id", { count: "exact", head: true }).eq("status", "enviado"),
   ]);
   if (logs.error || templates.error) return <p role="alert">No se pudo cargar. Revisa el SQL de mensajes.</p>;
-  const body = (stage: string): string => (templates.data.find((t) => t.stage === stage && t.company_id) ?? templates.data.find((t) => t.stage === stage))?.body ?? "";
+  const body = (stage: string): string => (templates.data.find((t) => t.stage === stage && t.company_id) ?? templates.data.find((t) => t.stage === stage))?.body ?? defaults[stage] ?? "";
 
   const messages = logs.data.map((log) => {
     const o = log.orders as unknown as Order;
