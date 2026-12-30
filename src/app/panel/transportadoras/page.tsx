@@ -11,7 +11,7 @@ const carriers = [
 const pesos = new Intl.NumberFormat("es-CO", { style: "currency", currency: "COP", maximumFractionDigits: 0 });
 const card = "rounded-xl border border-slate-200 bg-white p-5";
 
-type Item = { name: string; file: string; returns: number; cost: number; sent: number; rate: number | null };
+type Item = { name: string; file: string; returns: number; cost: number; sent: number; delivered: number; rate: number | null };
 
 const Logo = ({ c }: { c: Item }) => <Image src={`/carriers/${c.file}.png`} alt={c.name} width={80} height={44} className="h-11 w-20 rounded object-contain" />;
 
@@ -37,33 +37,41 @@ function Ranking({ title, list, value, empty }: { title: string; list: Item[]; v
 
 async function Content() {
   const db = await createClient();
-  const [returns, shipments] = await Promise.all([
-    db.from("returns").select("id, reference, customer, carrier, return_cost").limit(1000),
-    db.from("carrier_shipments").select("carrier, sent"),
-  ]);
-  if (returns.error || shipments.error) return <p role="alert">No se pudieron cargar los datos. Revisa que hayas ejecutado el SQL de transportadoras.</p>;
+  const orders: { carrier: string; status: string }[] = [];
+  for (let from = 0; ; from += 1000) {
+    const { data, error } = await db.from("orders").select("carrier, status").order("id").range(from, from + 999);
+    if (error) return <p role="alert">No se pudieron cargar los pedidos.</p>;
+    orders.push(...data);
+    if (data.length < 1000) break;
+  }
+  const returns = await db.from("returns").select("id, reference, customer, carrier, return_cost, orders(carrier)").limit(1000);
+  if (returns.error) return <p role="alert">No se pudieron cargar las devoluciones.</p>;
 
+  const key = (s: unknown) => String(s ?? "").normalize("NFD").replace(/[^a-zA-Z0-9]/g, "").toLowerCase();
+  const rows = returns.data.map((r) => ({ ...r, key: key(r.carrier || (r.orders as unknown as { carrier?: string } | null)?.carrier) }));
   const items: Item[] = carriers.map(([name, file]) => {
-    const mine = returns.data.filter((r) => r.carrier === name);
-    const sent = shipments.data.find((s) => s.carrier === name)?.sent ?? 0;
+    const mine = orders.filter((o) => key(o.carrier) === file);
+    const delivered = mine.filter((o) => o.status === "entregado").length;
+    const returned = mine.filter((o) => o.status === "devuelto").length;
+    const back = rows.filter((r) => r.key === file);
     return {
-      name, file, sent, returns: mine.length,
-      cost: mine.reduce((t, r) => t + Number(r.return_cost ?? 0), 0),
-      rate: sent > 0 && sent >= mine.length ? ((sent - mine.length) / sent) * 100 : null,
+      name, file, delivered, sent: mine.length, returns: back.length,
+      cost: back.reduce((t, r) => t + Number(r.return_cost ?? 0), 0),
+      rate: delivered + returned ? (delivered / (delivered + returned)) * 100 : null,
     };
   });
-  const unassigned = returns.data.filter((r) => !r.carrier);
+  const unassigned = rows.filter((r) => !carriers.some(([, file]) => file === r.key));
 
   return (
     <>
       <div className="space-y-4">
         <Ranking title="Con más devoluciones" list={items.filter((c) => c.returns).sort((a, b) => b.returns - a.returns)} value={(c) => `${c.returns}`} empty="Aún no hay devoluciones asignadas." />
-        <Ranking title="Más efectivas" list={items.filter((c) => c.rate !== null).sort((a, b) => b.rate! - a.rate!)} value={(c) => `${c.rate!.toFixed(1)} %`} empty="Escribe abajo cuántos envíos hiciste con cada una." />
+        <Ranking title="Más efectivas" list={items.filter((c) => c.rate !== null).sort((a, b) => b.rate! - a.rate!)} value={(c) => `${c.rate!.toFixed(1)} %`} empty="Todavia no hay pedidos entregados o devueltos." />
       </div>
 
       <section className={card}>
         <h2 className="font-bold">Envíos por transportadora</h2>
-        <p className="text-sm text-slate-500">Escribe el total de envíos del mismo periodo que tus devoluciones. Efectividad = envíos sin devolución ÷ envíos.</p>
+        <p className="text-sm text-slate-500">Calculado desde tus pedidos. Efectividad = entregados &divide; (entregados + devueltos).</p>
         <CarrierList items={items} />
       </section>
 

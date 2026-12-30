@@ -2,9 +2,8 @@
 import Image from "next/image";
 import { useEffect, useState } from "react";
 import { ChevronDown, ChevronUp, GripVertical } from "lucide-react";
-import { saveSent } from "./actions";
 
-type Item = { name: string; file: string; returns: number; cost: number; sent: number };
+type Item = { name: string; file: string; returns: number; cost: number; sent: number; delivered: number };
 const pesos = new Intl.NumberFormat("es-CO", { style: "currency", currency: "COP", maximumFractionDigits: 0 });
 const KEY = "retornix-orden-transportadoras";
 
@@ -43,11 +42,7 @@ export function CarrierList({ items }: { items: Item[] }) {
               <b>{c.name}</b>
               <p className="text-sm text-slate-600">{c.returns} devoluciones · {pesos.format(c.cost)} en fletes</p>
             </div>
-            <form key={c.sent} action={saveSent} className="flex gap-2">
-              <input type="hidden" name="carrier" value={c.name} />
-              <input name="sent" type="number" min={0} step={1} required defaultValue={c.sent || ""} placeholder="Envíos" aria-label={`Envíos con ${c.name}`} className="w-28 rounded-md border border-slate-300 px-3 py-2 text-sm" />
-              <button className="rounded-md bg-blue-700 px-3 text-sm font-bold text-white">Guardar</button>
-            </form>
+            <p className="text-sm font-bold text-slate-700">{c.sent} pedidos, {c.delivered} entregados</p>
             <div className="flex flex-col text-slate-500">
               <button onClick={() => move(name, i - 1)} disabled={i === 0} aria-label={`Subir ${c.name}`} className="disabled:opacity-30"><ChevronUp size={20} /></button>
               <button onClick={() => move(name, i + 1)} disabled={i === order.length - 1} aria-label={`Bajar ${c.name}`} className="disabled:opacity-30"><ChevronDown size={20} /></button>
