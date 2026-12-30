@@ -3,7 +3,7 @@ import { useState } from "react";
 import { readSheet } from "read-excel-file/browser";
 import { createClient } from "@/lib/supabase/client";
 
-type Order = { number: string; customer: string; product: string; carrier: string; total: number; status: string; created_at?: string; guide?: string; shipping_cost?: number; phone?: string; city?: string; address?: string };
+type Order = { number: string; customer: string; product: string; carrier: string; total: number; status: string; created_at?: string; carrier_state?: string; guide?: string; shipping_cost?: number; phone?: string; city?: string; address?: string };
 
 function parse(rows: unknown[][]) {
   const head = (rows[0] ?? []).map((h) => String(h ?? "").trim().toUpperCase());
@@ -34,6 +34,7 @@ function parse(rows: unknown[][]) {
       total: Math.max(Number(row[col("VALOR DE COMPRA EN PRODUCTOS")]) || 0, 0),
       status,
       ...(get("N\u00daMERO GUIA") && { guide: get("N\u00daMERO GUIA").slice(0, 60) }),
+      carrier_state: state,
       shipping_cost: col("PRECIO FLETE") >= 0 ? Math.max(Number(row[col("PRECIO FLETE")]) || 0, 0) : 0,
       ...(get("TEL\u00c9FONO") && { phone: get("TEL\u00c9FONO").slice(0, 18) }),
       ...(get("CIUDAD DESTINO") && { city: get("CIUDAD DESTINO").slice(0, 100) }),
@@ -63,8 +64,8 @@ async function upload(file: File) {
     }
   }
   for (let i = 0; i < result.orders.length; i += 20) {
-    const saved = await Promise.all(result.orders.slice(i, i + 20).map(({ number, guide, shipping_cost, phone, city, address, product }) =>
-      db.from("orders").update({ guide, shipping_cost, phone, city, address, ...(product !== "Pedido Dropi" && { product }) }).eq("company_id", company_id).eq("number", number)));
+    const saved = await Promise.all(result.orders.slice(i, i + 20).map(({ number, carrier_state, guide, shipping_cost, phone, city, address, product }) =>
+      db.from("orders").update({ carrier_state, guide, shipping_cost, phone, city, address, ...(product !== "Pedido Dropi" && { product }) }).eq("company_id", company_id).eq("number", number)));
     const failed = saved.find((r) => r.error);
     if (failed?.error) return "No se pudieron guardar los datos de env\u00edo: " + failed.error.message;
   }
