@@ -21,7 +21,7 @@ async function Orders({ searchParams }: { searchParams: Search }) {
 
   let query = db.from("orders").select("*").order("created_at", { ascending: false }).limit(100);
   const term = q.replace(/[^\p{L}\p{N} -]/gu, "").trim();
-  if (term) query = query.or(`number.ilike.%${term}%,customer.ilike.%${term}%,phone.ilike.%${term}%`);
+  if (term) query = query.or(`number.ilike.%${term}%,customer.ilike.%${term}%,phone.ilike.%${term}%,guide.ilike.%${term}%`);
   if (Object.hasOwn(statuses, estado)) query = query.eq("status", estado);
   const { data: orders, error } = await query;
 
@@ -40,15 +40,19 @@ async function Orders({ searchParams }: { searchParams: Search }) {
         <div className="overflow-x-auto rounded-lg border border-slate-200 bg-white">
           <table className="w-full text-left text-sm">
             <thead className="bg-soft">
-              <tr>{["Pedido", "Cliente", "Producto", "Valor", "Estado", ""].map((h) => <th key={h} className="p-3">{h}</th>)}</tr>
+              <tr>{["Gu\u00eda", "Cliente", "Celular", "Ciudad", "Direcci\u00f3n", "Producto", "Valor", "Costo env\u00edo", "Estado", ""].map((h) => <th key={h} className="whitespace-nowrap p-3">{h}</th>)}</tr>
             </thead>
             <tbody>
               {orders.map((o) => (
-                <tr key={o.id} className="border-t border-slate-200">
-                  <td className="p-3 font-semibold">{o.number}<span className="block text-xs font-normal">{date.format(new Date(o.created_at))}</span></td>
-                  <td className="p-3">{o.customer}<span className="block text-xs">{o.phone} {o.city}</span></td>
-                  <td className="p-3">{o.product}<span className="block text-xs">{o.carrier}</span></td>
-                  <td className="p-3">{money.format(o.total)}</td>
+                <tr key={o.id} className="border-t border-slate-200 align-top">
+                  <td className="whitespace-nowrap p-3 font-semibold">{o.guide || "Sin gu\u00eda"}<span className="block text-xs font-normal">Pedido {o.number}</span><span className="block text-xs font-normal">{date.format(new Date(o.created_at))}</span></td>
+                  <td className="min-w-40 p-3">{o.customer}</td>
+                  <td className="whitespace-nowrap p-3">{o.phone}</td>
+                  <td className="p-3">{o.city}</td>
+                  <td className="min-w-52 p-3">{o.address}</td>
+                  <td className="min-w-32 p-3">{o.product}<span className="block text-xs">{o.carrier}</span></td>
+                  <td className="whitespace-nowrap p-3">{money.format(o.total)}</td>
+                  <td className="whitespace-nowrap p-3">{money.format(o.shipping_cost ?? 0)}</td>
                   <td className="p-3">
                     <form action={updateStatus} className="flex gap-2">
                       <input type="hidden" name="id" value={o.id} />
@@ -69,7 +73,7 @@ async function Orders({ searchParams }: { searchParams: Search }) {
 
 export default function Page({ searchParams }: { searchParams: Search }) {
   return (
-    <div className="mx-auto max-w-6xl space-y-5">
+    <div className="mx-auto max-w-[96rem] space-y-5">
       <h1 className="text-2xl font-bold">Pedidos</h1>
       <Suspense fallback={<p>Cargando pedidos...</p>}>
         <Orders searchParams={searchParams} />
