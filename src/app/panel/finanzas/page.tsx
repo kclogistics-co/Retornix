@@ -1,6 +1,7 @@
 import Form from "next/form";
 import { Suspense } from "react";
 import { createClient } from "@/lib/supabase/server";
+import Real from "./Real";
 
 type Search = Promise<{ desde?: string; hasta?: string }>;
 type Order = { status: string; total: number; shipping_cost: number | null; supplier_cost: number | null; guide: string | null; created_at: string };
@@ -114,6 +115,9 @@ export default function Page({ searchParams }: { searchParams: Search }) {
   return (
     <div className="mx-auto max-w-6xl space-y-5">
       <h1 className="text-2xl font-bold">Finanzas</h1>
+      <Suspense fallback={<p>Cargando...</p>}>
+        <Real searchParams={searchParams} />
+      </Suspense>
       <Suspense fallback={<p>Cargando...</p>}>
         <Content searchParams={searchParams} />
       </Suspense>
