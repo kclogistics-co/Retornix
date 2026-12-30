@@ -15,15 +15,13 @@ function done(msg: string): never {
 }
 
 const num = (s: string) => Number(s.replace(/\./g, "").replace(",", "."));
-const row = /^(\d{6,})\s+(\d{2})\/(\d{2})\/(\d{4})\s+(\d{1,2}):(\d{2})\s*([ap])\.?\s*m\.?\s+(ENTRADA|SALIDA)\s+(-?)\$\s*([\d.,]+)\s+(-?)\$\s*([\d.,]+)\s+(.*)$/i;
+const row = /\b(\d{6,})\s+(\d{2})\/(\d{2})\/(\d{4})\s+(\d{1,2}):(\d{2})\s*([ap])\.?\s*m\.?\s+(ENTRADA|SALIDA)\s+(-?)\$\s*([\d.,]+)\s+(-?)\$\s*([\d.,]+)\s+([^\t\r\n]+)/gi;
 
 export async function saveWallet(form: FormData) {
   const { db, company_id } = await context();
   if (!company_id) done("No se encontro la empresa.");
   const account = String(form.get("account"));
-  const moves = String(form.get("text")).split(/\r?\n/).flatMap((line) => {
-    const m = line.trim().match(row);
-    if (!m) return [];
+  const moves = [...String(form.get("text")).matchAll(row)].flatMap((m) => {
     const [, id, d, mo, y, h, min, ap, , sign, amount, psign, prev, description] = m;
     const hour = (Number(h) % 12) + (ap.toLowerCase() === "p" ? 12 : 0);
     return [{
