@@ -4,6 +4,7 @@ import { createClient } from "@/lib/supabase/server";
 import { updateStatus } from "./actions";
 import { CompanyForm } from "./Forms";
 import { TableScroll } from "./TableScroll";
+import { StatusFilter } from "./StatusFilter";
 import { NewOrder } from "./NewOrder";
 import { statuses } from "./statuses";
 
@@ -48,10 +49,10 @@ async function Orders({ searchParams }: { searchParams: Search }) {
       <NewOrder />
       <form className="flex flex-wrap gap-2">
         <input name="q" defaultValue={q} placeholder="Buscar por número, nombre o celular" aria-label="Buscar pedidos" className={`${control} min-w-72`} />
-        <select name="estado" defaultValue={estado} aria-label="Estado" className={control}>
+        <StatusFilter value={estado} className={control}>
           <option value="">Todos los estados</option>
           {options}
-        </select>
+        </StatusFilter>
         <button className={control}>Filtrar</button>
       </form>
       {error ? <p role="alert">No se pudieron cargar los pedidos. Revisa que hayas ejecutado el SQL de sincronización.</p> : !orders?.length ? <p className="text-sm text-slate-600">No hay pedidos para mostrar.</p> : (
