@@ -6,7 +6,7 @@ import { CompanyForm } from "./Forms";
 import { TableScroll } from "./TableScroll";
 import { StatusFilter } from "./StatusFilter";
 import { NewOrder } from "./NewOrder";
-import { statuses } from "./statuses";
+import { carrierStates, statuses } from "./statuses";
 
 type Search = Promise<{ q?: string; estado?: string }>;
 const money = new Intl.NumberFormat("es-CO", { style: "currency", currency: "COP", maximumFractionDigits: 0 });
@@ -17,6 +17,8 @@ const colors: Record<string, string> = {
   no_entregado: "!bg-orange-500", devuelto: "!bg-red-500", cancelado: "!bg-slate-500",
 };
 const options = Object.entries(statuses).map(([value, text]) => <option key={value} value={value}>{text}</option>);
+
+const extra = Object.entries(carrierStates).map(([value, [text]]) => <option key={value} value={value}>{text}</option>);
 
 async function Orders({ searchParams }: { searchParams: Search }) {
   const { q = "", estado = "" } = await searchParams;
@@ -78,7 +80,7 @@ async function Orders({ searchParams }: { searchParams: Search }) {
                   <td>
                     <form action={updateStatus} className="flex gap-2">
                       <input type="hidden" name="id" value={o.id} />
-                      <select key={o.status} name="status" defaultValue={o.status} aria-label={`Estado de ${o.number}`} className={`cursor-pointer rounded-full border-0 px-3 py-1.5 text-xs font-bold uppercase !text-white [&>option]:bg-white [&>option]:text-slate-900 ${colors[o.status] ?? "!bg-slate-500"}`}>{options}</select>
+                      <select key={`${o.status}-${o.carrier_state}`} name="status" defaultValue={carrierStates[o.carrier_state]?.[1] === o.status ? o.carrier_state : o.status} aria-label={`Estado de ${o.number}`} className={`cursor-pointer rounded-full border-0 px-3 py-1.5 text-xs font-bold uppercase !text-white [&>option]:bg-white [&>option]:text-slate-900 ${colors[o.status] ?? "!bg-slate-500"}`}>{options}<optgroup label="Transportadora" className="bg-white text-slate-900">{extra}</optgroup></select>
                       <button className={control}>Guardar</button>
                     </form>
                   </td>

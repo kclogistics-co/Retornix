@@ -23,6 +23,7 @@ begin
     when new.status = 'entregado' then 'gracias'
     when state like '%ANULAD%' or state like '%CANCELAD%' or (new.status = 'cancelado' and coalesce(new.guide, '') <> '') then 'guia_cancelada'
     when new.status = 'cancelado' then null
+    when state like '%ULTIMO AVISO%' then 'ultimo_aviso'
     when state like '%OFICINA%' then
       case when exists (select 1 from public.message_logs where order_id = new.id and stage = 'oficina' and created_at < now() - interval '3 days')
         then 'ultimo_aviso' else 'oficina' end

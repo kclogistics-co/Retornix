@@ -3,7 +3,7 @@
 import { revalidatePath } from "next/cache";
 import { z } from "zod";
 import { createClient } from "@/lib/supabase/server";
-import { statuses } from "./statuses";
+import { carrierStates, statuses } from "./statuses";
 
 const order = z.object({
   number: z.string().trim().min(1).max(60),
@@ -37,10 +37,15 @@ export async function createOrder(_: string, form: FormData) {
 
 export async function updateStatus(form: FormData) {
   const id = z.uuid().parse(form.get("id"));
-  const status = String(form.get("status"));
-  if (!Object.hasOwn(statuses, status)) throw new Error("Estado no válido.");
+  const value = String(form.get("status"));
+  const carrier = Object.hasOwn(carrierStates, value) ? carrierStates[value] : undefined;
+  if (!carrier && !Object.hasOwn(statuses, value)) throw new Error("Estado no válido.");
   const db = await createClient();
-  const { error } = await db.from("orders").update({ status }).eq("id", id);
+  const { data: current } = await db.from("orders").select("status").eq("id", id).maybeSingle();
+  if (!current) throw new Error("No se encontró el pedido.");
+  // Si el estado general no cambia, se conserva lo que informó la transportadora.
+  if (!carrier && value === current.status) return;
+  const { error } = await db.from("orders").update(carrier ? { status: carrier[1], carrier_state: value } : { status: value, carrier_state: "" }).eq("id", id);
   if (error) throw new Error("No se pudo cambiar el estado.");
   revalidatePath("/panel", "layout");
 }
