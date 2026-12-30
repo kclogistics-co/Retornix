@@ -14,6 +14,20 @@ const defaults: Record<string, string> = {
   novedad: "Hola {{nombre_cliente}}, tu pedido {{numero_pedido}} presenta una novedad en la entrega.\n\nGuía: {{numero_guia}}\nDirección: {{direccion}}, {{ciudad}}\n\n¿Nos confirmas tus datos para volver a intentarlo?",
   guia_cancelada: "Hola {{nombre_cliente}}, la guía de tu pedido {{numero_pedido}} fue cancelada.\n\nEscríbenos para confirmar si deseas que lo despachemos de nuevo.",
 };
+// Paginas oficiales de rastreo. El cliente escribe alli su numero de guia.
+const tracking = [
+  ["INTERRAPIDISIMO", "https://siguetuenvio.interrapidisimo.com/"],
+  ["ENVIA", "https://envia.co/rastreo"],
+  ["COORDINADORA", "https://coordinadora.com/"],
+  ["SERVIENTREGA", "https://www.servientrega.com/wps/portal/rastreo-envio"],
+  ["TCC", "https://tcc.com.co/rastreo/"],
+  ["VELOCES", "https://tracking.veloces.app/"],
+];
+const trackingUrl = (carrier: string | null) => {
+  const name = (carrier ?? "").toUpperCase().normalize("NFD").replace(/[^A-Z]/g, "");
+  return tracking.find(([key]) => name.includes(key))?.[1] ?? "";
+};
+const withTracking = ["guia", "reparto", "oficina", "ultimo_aviso", "novedad"];
 const money = new Intl.NumberFormat("es-CO", { style: "currency", currency: "COP", maximumFractionDigits: 0 });
 const card = "rounded-2xl border border-slate-200 bg-white shadow-sm";
 type Order = { number: string; customer: string; phone: string | null; address: string | null; city: string | null; total: number; carrier: string | null; guide: string | null };
@@ -35,9 +49,14 @@ async function Content({ searchParams }: { searchParams: Search }) {
     const values: Record<string, string> = {
       nombre_cliente: o.customer, numero_pedido: o.number, total_pedido: money.format(o.total), telefono: o.phone ?? "",
       direccion: o.address ?? "", ciudad: o.city ?? "", transportadora: o.carrier ?? "", numero_guia: o.guide ?? "",
+      link_rastreo: trackingUrl(o.carrier),
     };
     const missing: string[] = [];
-    const text = body(log.stage).replace(/\{\{(\w+)\}\}/g, (_, key) => values[key] || (missing.push(key), ""));
+    let text: string = body(log.stage).replace(/\{\{(\w+)\}\}/g, (_, key) => values[key] || (missing.push(key), ""));
+    const url = trackingUrl(o.carrier);
+    if (url && o.guide && withTracking.includes(log.stage) && !text.includes(url)) {
+      text += `\n\nRastrea tu envío aquí: ${url}\nTu número de guía: ${o.guide}`;
+    }
     const digits = (o.phone ?? "").replace(/\D/g, "");
     const phone = digits.length === 10 ? `57${digits}` : digits;
     if (!phone) missing.push("telefono");
