@@ -29,9 +29,22 @@ async function Orders({ searchParams }: { searchParams: Search }) {
   if (term) query = query.or(`number.ilike.%${term}%,customer.ilike.%${term}%,phone.ilike.%${term}%,guide.ilike.%${term}%`);
   if (Object.hasOwn(statuses, estado)) query = query.eq("status", estado);
   const { data: orders, error } = await query;
+  const totals = await Promise.all(["", "entregado", "en_camino", "devuelto"].map(async (status) => {
+    const base = db.from("orders").select("id", { count: "exact", head: true });
+    return (await (status ? base.eq("status", status) : base)).count ?? 0;
+  }));
 
   return (
     <div className="space-y-4">
+      <div className="grid grid-cols-2 gap-3 md:grid-cols-4">
+        {["Pedidos en el sistema", "Entregados", "En camino", "Devueltos"].map((title, i) => (
+          <div key={title} className="rounded-xl border border-slate-200 bg-white p-4">
+            <p className="text-sm text-slate-500">{title}</p>
+            <p className="text-2xl font-bold">{totals[i]}</p>
+          </div>
+        ))}
+      </div>
+      <p className="text-sm text-slate-500">Mostrando {orders?.length ?? 0} de {totals[0]} pedidos</p>
       <NewOrder />
       <form className="flex flex-wrap gap-2">
         <input name="q" defaultValue={q} placeholder="Buscar por número, nombre o celular" aria-label="Buscar pedidos" className={`${control} min-w-72`} />
