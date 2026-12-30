@@ -39,28 +39,31 @@ async function Orders({ searchParams }: { searchParams: Search }) {
       {error ? <p role="alert">No se pudieron cargar los pedidos. Revisa que hayas ejecutado el SQL de sincronización.</p> : !orders?.length ? <p className="text-sm text-slate-600">No hay pedidos para mostrar.</p> : (
         <div className="overflow-x-auto rounded-lg border border-slate-200 bg-white">
           <table className="w-full text-left text-sm">
-            <thead className="bg-soft">
-              <tr>{["Gu\u00eda", "Cliente", "Celular", "Ciudad", "Direcci\u00f3n", "Producto", "Valor", "Costo env\u00edo", "Estado", ""].map((h) => <th key={h} className="whitespace-nowrap p-3">{h}</th>)}</tr>
+            <thead className="bg-soft text-xs uppercase text-slate-500">
+              <tr>{["Gu\u00eda", "Pedido", "Fecha", "Cliente", "Celular", "Ciudad", "Direcci\u00f3n", "Producto", "Transportadora", "Valor", "Costo env\u00edo", "Estado", "Acci\u00f3n"].map((h) => <th key={h} className="whitespace-nowrap px-4 py-3">{h}</th>)}</tr>
             </thead>
             <tbody>
               {orders.map((o) => (
-                <tr key={o.id} className="border-t border-slate-200 align-top">
-                  <td className="whitespace-nowrap p-3 font-semibold">{o.guide || "Sin gu\u00eda"}<span className="block text-xs font-normal">Pedido {o.number}</span><span className="block text-xs font-normal">{date.format(new Date(o.created_at))}</span></td>
-                  <td className="min-w-40 p-3">{o.customer}</td>
-                  <td className="whitespace-nowrap p-3">{o.phone}</td>
-                  <td className="p-3">{o.city}</td>
-                  <td className="min-w-52 p-3">{o.address}</td>
-                  <td className="min-w-32 p-3">{o.product}<span className="block text-xs">{o.carrier}</span></td>
-                  <td className="whitespace-nowrap p-3">{money.format(o.total)}</td>
-                  <td className="whitespace-nowrap p-3">{money.format(o.shipping_cost ?? 0)}</td>
-                  <td className="p-3">
+                <tr key={o.id} className="whitespace-nowrap border-t border-slate-200 [&>td]:px-4 [&>td]:py-3">
+                  <td className="font-semibold">{o.guide || "Sin gu\u00eda"}</td>
+                  <td>{o.number}</td>
+                  <td>{date.format(new Date(o.created_at))}</td>
+                  <td className="font-semibold">{o.customer}</td>
+                  <td>{o.phone}</td>
+                  <td>{o.city}</td>
+                  <td>{o.address}</td>
+                  <td>{o.product === "Pedido Dropi" ? "Sin detalle" : o.product}</td>
+                  <td>{o.carrier}</td>
+                  <td>{money.format(o.total)}</td>
+                  <td>{money.format(o.shipping_cost ?? 0)}</td>
+                  <td>
                     <form action={updateStatus} className="flex gap-2">
                       <input type="hidden" name="id" value={o.id} />
                       <select key={o.status} name="status" defaultValue={o.status} aria-label={`Estado de ${o.number}`} className={control}>{options}</select>
                       <button className={control}>Guardar</button>
                     </form>
                   </td>
-                  <td className="p-3"><Link href={`/panel/confirmacion?pedido=${o.id}`} className="whitespace-nowrap rounded-md bg-emerald-800 px-3 py-2 font-bold text-white">Confirmar pedido</Link></td>
+                  <td><Link href={`/panel/confirmacion?pedido=${o.id}`} className="rounded-md bg-emerald-800 px-3 py-2 font-bold text-white">Confirmar pedido</Link></td>
                 </tr>
               ))}
             </tbody>
