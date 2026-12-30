@@ -14,10 +14,27 @@ const items = [
 
 async function DropiLoad() {
   const db = await createClient();
-  const { count, error } = await db.from("returns").select("id", { count: "exact", head: true }).like("notes", "Pedido Dropi%");
-  return <>{error ? "Sin datos" : `${count} devoluciones cargadas manualmente`}</>;
+  const [all, returned, last] = await Promise.all([
+    db.from("orders").select("id", { count: "exact", head: true }),
+    db.from("returns").select("id", { count: "exact", head: true }),
+    db.from("orders").select("created_at").order("created_at", { ascending: false }).limit(1).maybeSingle(),
+  ]);
+  if (all.error || returned.error) return <p className="mt-3 text-sm">Sin datos</p>;
+  const rows = [
+    ["Pedidos en el sistema", String(all.count ?? 0)],
+    ["Devoluciones", String(returned.count ?? 0)],
+    ["Pedido m\u00e1s reciente", last.data ? new Date(last.data.created_at).toLocaleDateString("es-CO", { timeZone: "America/Bogota" }) : "Ninguno"],
+  ];
+  return (
+    <>
+      <dl className="mt-3 space-y-1 text-sm">
+        <div className="flex justify-between"><dt>Estado</dt><dd className={`font-bold ${all.count ? "text-emerald-600" : "text-amber-600"}`}>{all.count ? "Activa por archivo" : "Sin archivo cargado"}</dd></div>
+        {rows.map(([label, value]) => <div key={label} className="flex justify-between"><dt>{label}</dt><dd className="font-semibold">{value}</dd></div>)}
+      </dl>
+      <a href="/panel/pedidos/importar" className="mt-4 block rounded-lg bg-brand px-4 py-2 text-center text-sm font-bold text-white">Importar pedidos</a>
+    </>
+  );
 }
-
 export default function Page() {
   return (
     <div className="mx-auto max-w-6xl space-y-5">
@@ -31,15 +48,19 @@ export default function Page() {
             </div>
             <h2 className="mt-4 font-bold">{name}</h2>
             <p className="text-sm text-slate-500">{text}</p>
+            {name === "Dropi" ? <Suspense fallback={<p className="mt-3 text-sm">Cargando...</p>}><DropiLoad /></Suspense> : (
             <dl className="mt-3 space-y-1 text-sm">
               <div className="flex justify-between"><dt>Estado</dt><dd className="font-bold text-amber-600">Sin conexión</dd></div>
               <div className="flex justify-between"><dt>Última sincronización</dt><dd>Nunca</dd></div>
             </dl>
-            {name === "Dropi" && <p className="mt-2 text-sm font-semibold"><Suspense fallback="…"><DropiLoad /></Suspense></p>}
+            )}
+            
+            {name !== "Dropi" && (
             <details className="mt-3 text-sm">
               <summary className="cursor-pointer font-bold text-blue-600">Qué falta para conectarla</summary>
               <p className="mt-2">{needs}</p>
             </details>
+            )}
           </article>
         ))}
       </div>
