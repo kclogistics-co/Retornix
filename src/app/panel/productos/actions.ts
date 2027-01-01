@@ -23,3 +23,16 @@ export async function deleteProduct(form: FormData) {
   if (error) throw new Error("No se pudo eliminar.");
   revalidatePath("/panel/productos");
 }
+export async function updateProduct(form: FormData) {
+  const db = await createClient();
+  const image = String(form.get("image") ?? "");
+  const changes = {
+    category: String(form.get("category") ?? "").trim(),
+    stock: Math.max(0, Math.floor(Number(form.get("stock")) || 0)),
+    ...(image.startsWith("data:image/") ? { image } : {}),
+  };
+  const { data, error } = await db.from("products").update(changes).eq("id", String(form.get("id"))).select("id");
+  if (error || !data.length) return "No se pudo guardar.";
+  revalidatePath("/panel/productos");
+  return "Cambios guardados.";
+}

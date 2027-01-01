@@ -1,7 +1,7 @@
 import { Suspense } from "react";
 import { createClient } from "@/lib/supabase/server";
 import { deleteProduct } from "./actions";
-import { Chart } from "./Chart";
+import { Chart } from "./Chart"; import { ProductEdit } from "./ProductEdit";
 import { ProductForm } from "./ProductForm";
 
 type Order = { number: string; status: string; shipping_cost: number | null; created_at: string };
@@ -36,7 +36,7 @@ async function Content() {
   if (!products.data.length) return <p className="text-sm text-slate-500">A&uacute;n no hay productos.</p>;
 
   return (
-    <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
+    <div className="grid grid-cols-[repeat(auto-fill,215px)] items-start justify-center gap-3 sm:justify-start">
       {products.data.map((p) => {
         const mine = lines.flatMap((l) => {
           const o = byNumber.get(l.order_number);
@@ -48,21 +48,21 @@ async function Content() {
         const stats = [["Vendidas", String(total(mine))], ["Devueltas", String(total(back))], ["P\u00e9rdidas", money.format(lost)]];
         return (
           <article key={p.id} className="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm">
-            <div className="flex h-52 items-center justify-center bg-[#ffffff] p-3">
+            <div className="flex h-[200px] items-center justify-center bg-[#ffffff] p-2">
               {p.image ? <img src={p.image} alt={p.name} className="max-h-full max-w-full object-contain" /> : <span className="text-sm text-slate-400">Sin foto</span>}
             </div>
-            <div className="space-y-3 border-t border-slate-100 p-4">
+            <div className="space-y-2 border-t border-slate-100 p-3">
               <div className="flex justify-between text-xs text-slate-500"><span>{p.category}</span><span>Stock {p.stock}</span></div>
               <div>
-                <h2 className="font-extrabold">{p.name}</h2>
+                <h2 className="line-clamp-2 text-sm font-bold">{p.name}</h2>
                 <p className="text-xs text-slate-500">SKU: {p.sku || "sin asignar"}</p>
               </div>
-              <dl className="grid grid-cols-3 gap-2">
-                {stats.map(([label, value]) => <div key={label}><dt className="text-xs text-slate-500">{label}</dt><dd className="font-extrabold">{value}</dd></div>)}
+              <dl className="grid grid-cols-[1fr_1fr_auto] gap-1">
+                {stats.map(([label, value]) => <div key={label}><dt className="text-[11px] text-slate-500">{label}</dt><dd className="text-sm font-extrabold">{value}</dd></div>)}
               </dl>
               <Chart labels={labels} values={dates.map((d) => total(mine.filter((x) => day(new Date(x.o.created_at)) === d)))} />
               <p className="text-xs text-slate-400">Cifras de los &uacute;ltimos 30 d&iacute;as.</p>
-              <form action={deleteProduct}>
+              <ProductEdit id={p.id} category={p.category} stock={p.stock} /><form action={deleteProduct}>
                 <input type="hidden" name="id" value={p.id} />
                 <button className="text-xs text-red-600 underline">Eliminar producto</button>
               </form>
