@@ -9,3 +9,10 @@ html{scroll-behavior:smooth}section{scroll-margin-top:72px}
     scrollbar-color: #cbd5e1 transparent;
   }
 }
+
+* {
+  scrollbar-width: none !important;
+}
+*::-webkit-scrollbar {
+  display: none;
+}
