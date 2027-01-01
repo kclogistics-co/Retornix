@@ -18,7 +18,7 @@ async function Content() {
   if (products.error) return <p role="alert">No se pudo cargar. Revisa el SQL de productos.</p>;
   const orders: Order[] = [];
   for (let from = 0; ; from += 1000) {
-    const { data, error } = await db.from("orders").select("number, status, shipping_cost, created_at").gte("created_at", `${dates[0]}T00:00:00-05:00`).neq("status", "cancelado").order("id").range(from, from + 999);
+    const { data, error } = await db.from("orders").select("number, status, shipping_cost, created_at").neq("status", "cancelado").order("id").range(from, from + 999);
     if (error) return <p role="alert">No se pudieron cargar los pedidos.</p>;
     orders.push(...data);
     if (data.length < 1000) break;
@@ -61,7 +61,7 @@ async function Content() {
                 {stats.map(([label, value]) => <div key={label}><dt className="text-[11px] text-slate-500">{label}</dt><dd className="text-sm font-extrabold">{value}</dd></div>)}
               </dl>
               <Chart labels={labels} values={dates.map((d) => total(mine.filter((x) => day(new Date(x.o.created_at)) === d)))} />
-              <p className="text-xs text-slate-400">Cifras de los &uacute;ltimos 30 d&iacute;as.</p>
+              <p className="text-xs text-slate-400">Totales de todos los pedidos importados.</p>
               <ProductEdit id={p.id} category={p.category} stock={p.stock} /><form action={deleteProduct}>
                 <input type="hidden" name="id" value={p.id} />
                 <button className="text-xs text-red-600 underline">Eliminar producto</button>
