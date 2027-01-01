@@ -1,5 +1,6 @@
 import Form from "next/form";
 import Link from "next/link";
+import { SearchInput } from "../../../components/app/SearchInput";
 import { History, matches } from "./History";
 import { LoggedLink } from "./LoggedLink";
 import { defaults, trackingUrl, withTracking } from "./message";
@@ -69,7 +70,7 @@ async function Content({ searchParams }: { searchParams: Search }) {
         ))}
       </dl>
 
-      <Form action="/panel/seguimiento" scroll={false} className="flex gap-2"><input type="hidden" name="etapa" value={etapa} /><input name="q" defaultValue={q} key={q} placeholder="Buscar por nombre, celular o gu&iacute;a" aria-label="Buscar" className="w-full rounded-xl border border-slate-300 bg-white px-4 py-2.5 text-sm" /><button className="rounded-lg bg-brand px-5 py-2.5 text-sm font-bold text-white">Buscar</button></Form>
+      <Form action="/panel/seguimiento" scroll={false} className="flex gap-2"><input type="hidden" name="etapa" value={etapa} /><SearchInput placeholder="Buscar por nombre, celular o gu&iacute;a" className="w-full rounded-xl border border-slate-300 bg-white px-4 py-2.5 text-sm" /><button className="rounded-lg bg-brand px-5 py-2.5 text-sm font-bold text-white">Buscar</button></Form>
 
       <nav aria-label="Etapas" className="flex gap-2 overflow-x-auto pb-1">
         {tabs.map(([key, name, count]) => (

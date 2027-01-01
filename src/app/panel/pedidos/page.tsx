@@ -7,6 +7,7 @@ import { TableScroll } from "./TableScroll";
 import { StatusFilter } from "./StatusFilter";
 import { SendButton } from "../seguimiento/SendButton";
 import { stateColors, stateKey } from "../seguimiento/message";
+import { SearchInput } from "../../../components/app/SearchInput";
 import { NewOrder } from "./NewOrder";
 import { carrierStates, statuses } from "./statuses";
 
@@ -31,7 +32,7 @@ async function Orders({ searchParams }: { searchParams: Search }) {
 
   let query = db.from("orders").select("*").order("created_at", { ascending: false }).limit(100);
   const term = q.replace(/[^\p{L}\p{N} -]/gu, "").trim();
-  if (term) query = query.or(`number.ilike.%${term}%,customer.ilike.%${term}%,phone.ilike.%${term}%,guide.ilike.%${term}%`);
+  if (term) query = query.or(`number.ilike.%${term}%,customer.ilike.${term}%,customer.ilike.% ${term}%,phone.ilike.%${term}%,guide.ilike.%${term}%`);
   if (Object.hasOwn(statuses, estado)) query = query.eq("status", estado);
   const { data: orders, error } = await query;
   const templates = (await db.from("message_templates").select("company_id, stage, body")).data ?? [];
@@ -53,7 +54,7 @@ async function Orders({ searchParams }: { searchParams: Search }) {
       <p className="text-sm text-slate-500">Mostrando {orders?.length ?? 0} de {totals[0]} pedidos</p>
       <NewOrder />
       <form className="flex flex-wrap gap-2">
-        <input name="q" defaultValue={q} placeholder="Buscar por número, nombre o celular" aria-label="Buscar pedidos" className={`${control} min-w-72`} />
+        <SearchInput placeholder="Buscar por nombre, celular o gu&iacute;a" className={`${control} min-w-72`} />
         <StatusFilter value={estado} className={control}>
           <option value="">Todos los estados</option>
           {options}

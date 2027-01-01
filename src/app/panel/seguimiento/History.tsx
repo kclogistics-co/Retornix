@@ -7,7 +7,7 @@ type Row = { id: string; stage: string; body: string; sent_at: string; orders: C
 const clean = (s: string) => s.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
 
 export function matches(q: string, o: Client) {
-  return clean(`${o.customer} ${o.phone ?? ""} ${o.guide ?? ""} ${o.number}`).includes(clean(q.trim()));
+  const t = clean(q.trim()); return !t || ` ${clean(o.customer)}`.includes(` ${t}`) || clean(`${o.phone ?? ""} ${o.guide ?? ""} ${o.number}`).includes(t);
 }
 
 export async function History({ q }: { q: string }) {
