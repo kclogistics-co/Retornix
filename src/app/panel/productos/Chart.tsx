@@ -14,7 +14,7 @@ export function Chart({ values, labels }: { values: number[]; labels: string[] }
           <button key={d} type="button" onClick={() => setDays(d)} className={`rounded-full py-1.5 ${days === d ? "bg-slate-100" : "text-slate-400"}`}>{d} d&iacute;as</button>
         ))}
       </div>
-      <svg viewBox="0 0 300 68" className="mt-3 w-full text-brand" role="img" aria-label={`Ventas por dia: ${data.join(", ")}`}>
+      <svg viewBox="0 0 300 68" className="mt-3 w-full text-[#0CA699]" role="img" aria-label={`Ventas por dia: ${data.join(", ")}`}>
         <line x1="6" x2="294" y1="62" y2="62" stroke="#e2e8f0" />
         <polyline points={points.map((p) => p.join(",")).join(" ")} fill="none" stroke="currentColor" strokeWidth="2" />
         {points.map(([x, y], i) => (

@@ -36,7 +36,7 @@ async function Content() {
   if (!products.data.length) return <p className="text-sm text-slate-500">A&uacute;n no hay productos.</p>;
 
   return (
-    <div className="grid grid-cols-[repeat(auto-fill,215px)] items-start justify-center gap-3 sm:justify-start">
+    <div className="grid grid-cols-1 items-start gap-3 sm:grid-cols-2 lg:grid-cols-4">
       {products.data.map((p) => {
         const mine = lines.flatMap((l) => {
           const o = byNumber.get(l.order_number);
@@ -48,8 +48,8 @@ async function Content() {
         const stats = [["Vendidas", String(total(mine))], ["Devueltas", String(total(back))], ["P\u00e9rdidas", money.format(lost)]];
         return (
           <article key={p.id} className="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm">
-            <div className="flex h-[200px] items-center justify-center bg-[#ffffff] p-2">
-              {p.image ? <img src={p.image} alt={p.name} className="max-h-full max-w-full object-contain" /> : <span className="text-sm text-slate-400">Sin foto</span>}
+            <div className="relative flex aspect-square items-center justify-center overflow-hidden bg-[#ffffff]">
+              {p.image ? <img src={p.image} alt={p.name} className="absolute inset-0 h-full w-full object-cover" /> : <span className="text-sm text-slate-400">Sin foto</span>}
             </div>
             <div className="space-y-2 border-t border-slate-100 p-3">
               <div className="flex justify-between text-xs text-slate-500"><span>{p.category}</span><span>Stock {p.stock}</span></div>
@@ -76,7 +76,7 @@ async function Content() {
 
 export default function Page() {
   return (
-    <div className="mx-auto max-w-6xl space-y-5">
+    <div className="w-full space-y-5">
       <h1 className="text-2xl font-bold">Productos</h1>
       <ProductForm />
       <Suspense fallback={<p>Cargando productos...</p>}><Content /></Suspense>
