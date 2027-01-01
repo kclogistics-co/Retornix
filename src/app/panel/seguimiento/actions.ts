@@ -4,7 +4,7 @@ import { createClient } from "@/lib/supabase/server";
 
 export async function markSent(form: FormData) {
   const db = await createClient();
-  const { error } = await db.from("message_logs").update({ status: "enviado", sent_at: new Date().toISOString() }).eq("id", String(form.get("id")));
+  const { error } = await db.rpc("log_message", { oid: String(form.get("order_id")), step: String(form.get("stage")), msg: String(form.get("body")) });
   if (error) throw new Error("No se pudo marcar.");
   revalidatePath("/panel/seguimiento");
 }

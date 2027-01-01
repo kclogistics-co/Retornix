@@ -5,6 +5,8 @@ import { updateStatus } from "./actions";
 import { CompanyForm } from "./Forms";
 import { TableScroll } from "./TableScroll";
 import { StatusFilter } from "./StatusFilter";
+import { SendButton } from "../seguimiento/SendButton";
+import { stateColors, stateKey } from "../seguimiento/message";
 import { NewOrder } from "./NewOrder";
 import { carrierStates, statuses } from "./statuses";
 
@@ -32,6 +34,7 @@ async function Orders({ searchParams }: { searchParams: Search }) {
   if (term) query = query.or(`number.ilike.%${term}%,customer.ilike.%${term}%,phone.ilike.%${term}%,guide.ilike.%${term}%`);
   if (Object.hasOwn(statuses, estado)) query = query.eq("status", estado);
   const { data: orders, error } = await query;
+  const templates = (await db.from("message_templates").select("company_id, stage, body")).data ?? [];
   const totals = await Promise.all(["", ...Object.keys(statuses)].map(async (status) => {
     const base = db.from("orders").select("id", { count: "exact", head: true });
     return (await (status ? base.eq("status", status) : base)).count ?? 0;
@@ -80,11 +83,11 @@ async function Orders({ searchParams }: { searchParams: Search }) {
                   <td>
                     <form action={updateStatus} className="flex gap-2">
                       <input type="hidden" name="id" value={o.id} />
-                      <select key={`${o.status}-${o.carrier_state}`} name="status" defaultValue={carrierStates[o.carrier_state]?.[1] === o.status ? o.carrier_state : o.status} aria-label={`Estado de ${o.number}`} className={`cursor-pointer rounded-full border-0 px-3 py-1.5 text-xs font-bold uppercase !text-white [&>option]:bg-white [&>option]:text-slate-900 ${colors[o.status] ?? "!bg-slate-500"}`}>{options}<optgroup label="Transportadora" className="bg-white text-slate-900">{extra}</optgroup></select>
+                      <select key={`${o.status}-${o.carrier_state}`} name="status" defaultValue={carrierStates[o.carrier_state]?.[1] === o.status ? o.carrier_state : o.status} aria-label={`Estado de ${o.number}`} className={`cursor-pointer rounded-full border-0 px-3 py-1.5 text-xs font-bold uppercase !text-white [&>option]:bg-white [&>option]:text-slate-900 ${stateColors[stateKey(o)] ?? "!bg-slate-500"}`}>{options}<optgroup label="Transportadora" className="bg-white text-slate-900">{extra}</optgroup></select>
                       <button className={control}>Guardar</button>
                     </form>
                   </td>
-                  <td><Link href={`/panel/confirmacion?pedido=${o.id}`} className="rounded-md bg-emerald-800 px-3 py-2 font-bold text-white">Confirmar pedido</Link></td>
+                  <td><SendButton order={o} templates={templates} /></td>
                 </tr>
               ))}
             </tbody>

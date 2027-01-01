@@ -1,4 +1,8 @@
+import Form from "next/form";
 import Link from "next/link";
+import { History, matches } from "./History";
+import { LoggedLink } from "./LoggedLink";
+import { defaults, trackingUrl, withTracking } from "./message";
 import { Suspense } from "react";
 import { CheckCheck, Ban, BellRing, CircleAlert, CircleCheck, Clock, Heart, MessageCircle, PackageCheck, Store, TriangleAlert, Truck, type LucideIcon } from "lucide-react";
 import { createClient } from "@/lib/supabase/server";
@@ -9,36 +13,16 @@ const stages: Record<string, [name: string, icon: LucideIcon]> = {
   oficina: ["Reclamar en oficina", Store], ultimo_aviso: ["Último aviso", BellRing], novedad: ["Novedad", CircleAlert],
   guia_cancelada: ["Guía cancelada", Ban], gracias: ["Agradecimiento", Heart],
 };
-const defaults: Record<string, string> = {
-  ultimo_aviso: "Hola {{nombre_cliente}}, último aviso: tu pedido {{numero_pedido}} sigue en la oficina de {{transportadora}}.\n\nGuía: {{numero_guia}}\nTotal a pagar: {{total_pedido}}\n\nRecógelo pronto para evitar que sea devuelto.",
-  novedad: "Hola {{nombre_cliente}}, tu pedido {{numero_pedido}} presenta una novedad en la entrega.\n\nGuía: {{numero_guia}}\nDirección: {{direccion}}, {{ciudad}}\n\n¿Nos confirmas tus datos para volver a intentarlo?",
-  guia_cancelada: "Hola {{nombre_cliente}}, la guía de tu pedido {{numero_pedido}} fue cancelada.\n\nEscríbenos para confirmar si deseas que lo despachemos de nuevo.",
-};
-// Paginas oficiales de rastreo. El cliente escribe alli su numero de guia.
-const tracking = [
-  ["INTERRAPIDISIMO", "https://siguetuenvio.interrapidisimo.com/"],
-  ["ENVIA", "https://envia.co/rastreo"],
-  ["COORDINADORA", "https://coordinadora.com/"],
-  ["SERVIENTREGA", "https://www.servientrega.com/wps/portal/rastreo-envio"],
-  ["TCC", "https://tcc.com.co/rastreo/"],
-  ["VELOCES", "https://tracking.veloces.app/"],
-  ["KCLOGISTICS", "https://kclogistics-co-git-main-kc-logistics1.vercel.app/"],
-];
-const trackingUrl = (carrier: string | null) => {
-  const name = (carrier ?? "").toUpperCase().normalize("NFD").replace(/[^A-Z]/g, "");
-  return tracking.find(([key]) => (name === "KC" ? "KCLOGISTICS" : name).includes(key))?.[1] ?? "";
-};
-const withTracking = ["guia", "reparto", "oficina", "ultimo_aviso", "novedad"];
 const money = new Intl.NumberFormat("es-CO", { style: "currency", currency: "COP", maximumFractionDigits: 0 });
 const card = "rounded-2xl border border-slate-200 bg-white shadow-sm";
 type Order = { number: string; customer: string; phone: string | null; address: string | null; city: string | null; total: number; carrier: string | null; guide: string | null };
-type Search = Promise<{ etapa?: string }>;
+type Search = Promise<{ etapa?: string; q?: string }>;
 
 async function Content({ searchParams }: { searchParams: Search }) {
-  const { etapa = "" } = await searchParams;
+  const { etapa = "", q = "" } = await searchParams;
   const db = await createClient();
   const [logs, templates, sent] = await Promise.all([
-    db.from("message_logs").select("id, stage, orders(number, customer, phone, address, city, total, carrier, guide)").eq("status", "pendiente").order("created_at", { ascending: false }).limit(100),
+    db.from("message_logs").select("id, stage, order_id, orders(number, customer, phone, address, city, total, carrier, guide)").eq("status", "pendiente").order("created_at", { ascending: false }).limit(1000),
     db.from("message_templates").select("company_id, stage, body"),
     db.from("message_logs").select("id", { count: "exact", head: true }).eq("status", "enviado"),
   ]);
@@ -61,9 +45,9 @@ async function Content({ searchParams }: { searchParams: Search }) {
     const digits = (o.phone ?? "").replace(/\D/g, "");
     const phone = digits.length === 10 ? `57${digits}` : digits;
     if (!phone) missing.push("telefono");
-    return { id: log.id, stage: log.stage as string, o, text, phone, missing: [...new Set(missing)] };
+    return { order_id: log.order_id as string, id: log.id, stage: log.stage as string, o, text, phone, missing: [...new Set(missing)] };
   });
-  const shown = messages.filter((m) => !etapa || m.stage === etapa);
+  const shown = messages.filter((m) => (!etapa || m.stage === etapa) && matches(q, m.o));
   const stats: [string, number, LucideIcon, string][] = [
     ["Pendientes por enviar", messages.length, Clock, "bg-brand/10 text-brand"],
     ["Enviados", sent.count ?? 0, CheckCheck, "bg-emerald-50 text-emerald-700"],
@@ -85,6 +69,8 @@ async function Content({ searchParams }: { searchParams: Search }) {
         ))}
       </dl>
 
+      <Form action="/panel/seguimiento" scroll={false} className="flex gap-2"><input type="hidden" name="etapa" value={etapa} /><input name="q" defaultValue={q} key={q} placeholder="Buscar por nombre, celular o gu&iacute;a" aria-label="Buscar" className="w-full rounded-xl border border-slate-300 bg-white px-4 py-2.5 text-sm" /><button className="rounded-lg bg-brand px-5 py-2.5 text-sm font-bold text-white">Buscar</button></Form>
+
       <nav aria-label="Etapas" className="flex gap-2 overflow-x-auto pb-1">
         {tabs.map(([key, name, count]) => (
           <Link key={key} href={key ? `?etapa=${key}` : "/panel/seguimiento"} aria-current={etapa === key ? "page" : undefined} className={`whitespace-nowrap rounded-full border px-4 py-2 text-sm font-bold ${etapa === key ? "border-navy bg-navy text-white" : "border-slate-200 bg-white text-slate-600"}`}>
@@ -102,7 +88,7 @@ async function Content({ searchParams }: { searchParams: Search }) {
       )}
 
       <div className="grid gap-4 xl:grid-cols-2">
-        {shown.map(({ id, stage, o, text, phone, missing }) => {
+        {shown.map(({ order_id, id, stage, o, text, phone, missing }) => {
           const [name, Icon] = stages[stage] ?? [stage, MessageCircle];
           const details = [["Guía", o.guide], ["Transportadora", o.carrier], ["Ciudad", o.city], ["Valor", money.format(o.total)]];
           return (
@@ -128,9 +114,9 @@ async function Content({ searchParams }: { searchParams: Search }) {
                   <p className="text-sm font-bold text-red-600">Faltan datos: {missing.join(", ").replaceAll("_", " ")}</p>
                 ) : (
                   <>
-                    <a href={`https://wa.me/${phone}?text=${encodeURIComponent(text)}`} target="_blank" rel="noreferrer" className="flex items-center gap-2 rounded-lg bg-emerald-700 px-4 py-2.5 text-sm font-bold text-white hover:bg-emerald-800"><MessageCircle size={16} aria-hidden />Abrir en WhatsApp</a>
+                    <LoggedLink href={`https://wa.me/${phone}?text=${encodeURIComponent(text)}`} oid={order_id} step={stage} msg={text} className="flex items-center gap-2 rounded-lg bg-emerald-700 px-4 py-2.5 text-sm font-bold text-white hover:bg-emerald-800"><MessageCircle size={16} aria-hidden />Abrir en WhatsApp</LoggedLink>
                     <form action={markSent}>
-                      <input type="hidden" name="id" value={id} />
+                      <input type="hidden" name="order_id" value={order_id} /><input type="hidden" name="stage" value={stage} /><input type="hidden" name="body" value={text} />
                       <button className="flex items-center gap-2 rounded-lg border border-slate-300 px-4 py-2.5 text-sm font-bold hover:bg-slate-50"><CheckCheck size={16} aria-hidden />Marcar como enviado</button>
                     </form>
                   </>
@@ -140,6 +126,8 @@ async function Content({ searchParams }: { searchParams: Search }) {
           );
         })}
       </div>
+
+      <History q={q} />
 
       <section className="space-y-3 pt-4">
         <h2 className="text-lg font-extrabold">Plantillas de mensaje</h2>
