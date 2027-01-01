@@ -1,10 +1,10 @@
 "use client";
-import { useState } from "react";
+import { useState, type ReactNode } from "react";
 import { updateProduct } from "./actions";
 
 const input = "w-full rounded-lg border border-slate-300 bg-white px-2 py-1 text-xs";
 
-export function ProductEdit({ id, category, stock }: { id: string; category: string; stock: number }) {
+export function ProductEdit({ id, category, stock, children }: { id: string; category: string; stock: number; children: ReactNode }) {
   const [image, setImage] = useState("");
   const [message, setMessage] = useState("");
 
@@ -34,6 +34,7 @@ export function ProductEdit({ id, category, stock }: { id: string; category: str
         <button className="w-full rounded-lg border border-slate-300 py-1.5 text-xs font-bold">Guardar cambios</button>
         {message && <p role="status" className="text-xs font-bold">{message}</p>}
       </form>
+      <div className="mt-2 text-center">{children}</div>
     </details>
   );
 }

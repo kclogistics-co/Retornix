@@ -62,10 +62,10 @@ async function Content() {
               </dl>
               <Chart labels={labels} values={dates.map((d) => total(mine.filter((x) => day(new Date(x.o.created_at)) === d)))} />
               <p className="text-xs text-slate-400">Totales de todos los pedidos importados.</p>
-              <ProductEdit id={p.id} category={p.category} stock={p.stock} /><form action={deleteProduct}>
+              <ProductEdit id={p.id} category={p.category} stock={p.stock}><form action={deleteProduct}>
                 <input type="hidden" name="id" value={p.id} />
                 <button className="text-xs text-red-600 underline">Eliminar producto</button>
-              </form>
+              </form></ProductEdit>
             </div>
           </article>
         );
