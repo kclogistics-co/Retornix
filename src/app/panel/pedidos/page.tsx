@@ -1,5 +1,7 @@
 import Link from "next/link";
 import { Suspense } from "react";
+import { PageSize } from "../../../components/app/PageSize";
+import { pageSize } from "../../../components/app/sizes";
 import { createClient } from "@/lib/supabase/server";
 import { updateStatus } from "./actions";
 import { CompanyForm } from "./Forms";
@@ -25,12 +27,13 @@ const extra = Object.entries(carrierStates).map(([value, [text]]) => <option key
 
 async function Orders({ searchParams }: { searchParams: Search }) {
   const { q = "", estado = "" } = await searchParams;
+  const size = pageSize(((await searchParams) as { n?: string }).n);
   const db = await createClient();
   const { data: member, error: memberError } = await db.from("company_members").select("company_id").limit(1).maybeSingle();
   if (memberError) return <p role="alert">No se pudo consultar tu empresa.</p>;
   if (!member) return <CompanyForm />;
 
-  let query = db.from("orders").select("*").order("created_at", { ascending: false }).limit(100);
+  let query = db.from("orders").select("*").order("created_at", { ascending: false }).limit(size);
   const term = q.replace(/[^\p{L}\p{N} -]/gu, "").trim();
   if (term) query = query.or(`number.ilike.%${term}%,customer.ilike.${term}%,customer.ilike.% ${term}%,phone.ilike.%${term}%,guide.ilike.%${term}%`);
   if (Object.hasOwn(statuses, estado)) query = query.eq("status", estado);
@@ -55,6 +58,7 @@ async function Orders({ searchParams }: { searchParams: Search }) {
       <NewOrder />
       <form className="flex flex-wrap gap-2">
         <SearchInput placeholder="Buscar por nombre, celular o gu&iacute;a" className={`${control} min-w-72`} />
+        <input type="hidden" name="n" value={size} />
         <StatusFilter value={estado} className={control}>
           <option value="">Todos los estados</option>
           {options}
@@ -95,6 +99,7 @@ async function Orders({ searchParams }: { searchParams: Search }) {
           </table>
         </TableScroll>
       )}
+      <PageSize value={size} />
     </div>
   );
 }

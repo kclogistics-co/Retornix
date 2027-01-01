@@ -1,6 +1,7 @@
 "use client";
 import { useEffect, useRef, useState } from "react";
 import { Search, X } from "lucide-react";
+import { PageSize } from "../../../components/app/PageSize";
 import { updateStatus } from "./actions";
 import { statuses } from "./statuses";
 import { reasons } from "./reasons";
@@ -33,6 +34,7 @@ export function ReturnsList({ rows }: { rows: Row[] }) {
   const [message, setMessage] = useState("");
   const [busy, setBusy] = useState(false);
   const current = rows.find((r) => r.id === openId);
+  const [size, setSize] = useState(100);
   const q = clean(query.trim());
   const list = rows.filter((r) => (!status || r.status === status) && clean(`${r.customer} ${r.reference} ${r.phone}`).includes(q));
 
@@ -57,7 +59,7 @@ export function ReturnsList({ rows }: { rows: Row[] }) {
             <tr>{["Guía", "Cliente", "Producto", "Valor", "Costo envío", "Estado"].map((h) => <th key={h} className="px-4 py-3">{h}</th>)}</tr>
           </thead>
           <tbody>
-            {list.map((r) => (
+            {list.slice(0, size).map((r) => (
               <tr key={r.id} tabIndex={0} onClick={() => setOpenId(r.id)} onKeyDown={(e) => e.key === "Enter" && setOpenId(r.id)} className="cursor-pointer border-t border-slate-100 hover:bg-blue-50">
                 <td className="whitespace-nowrap px-4 py-3 font-bold">{r.reference}<span className="block text-xs font-normal text-slate-500">{day(r.return_date)}</span></td>
                 <td className="px-4 py-3 font-semibold">{r.customer}<span className="block text-xs font-normal text-slate-500">{r.phone} · {r.city}</span></td>
@@ -71,6 +73,8 @@ export function ReturnsList({ rows }: { rows: Row[] }) {
         </table>
         {!list.length && <p className="p-6 text-center text-sm text-slate-500">No se encontraron devoluciones.</p>}
       </div>
+
+      <PageSize value={size} onChange={setSize} />
 
       {current && (
         <dialog ref={dialog} onClose={() => { setOpenId(null); setEditing(false); setMessage(""); }} className="m-auto max-h-[92vh] w-[min(38rem,95vw)] rounded-xl p-0 backdrop:bg-black/60">

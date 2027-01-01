@@ -6,6 +6,8 @@ import { LoggedLink } from "./LoggedLink";
 import { defaults, trackingUrl, withTracking } from "./message";
 import { Suspense } from "react";
 import { CheckCheck, Ban, BellRing, CircleAlert, CircleCheck, Clock, Heart, MessageCircle, PackageCheck, Store, TriangleAlert, Truck, type LucideIcon } from "lucide-react";
+import { PageSize } from "../../../components/app/PageSize";
+import { pageSize } from "../../../components/app/sizes";
 import { createClient } from "@/lib/supabase/server";
 import { markSent, saveTemplate } from "./actions";
 
@@ -21,6 +23,7 @@ type Search = Promise<{ etapa?: string; q?: string }>;
 
 async function Content({ searchParams }: { searchParams: Search }) {
   const { etapa = "", q = "" } = await searchParams;
+  const size = pageSize(((await searchParams) as { n?: string }).n);
   const db = await createClient();
   const [logs, templates, sent] = await Promise.all([
     db.from("message_logs").select("id, stage, order_id, orders(number, customer, phone, address, city, total, carrier, guide)").eq("status", "pendiente").order("created_at", { ascending: false }).limit(1000),
@@ -89,7 +92,7 @@ async function Content({ searchParams }: { searchParams: Search }) {
       )}
 
       <div className="grid gap-4 xl:grid-cols-2">
-        {shown.map(({ order_id, id, stage, o, text, phone, missing }) => {
+        {shown.slice(0, size).map(({ order_id, id, stage, o, text, phone, missing }) => {
           const [name, Icon] = stages[stage] ?? [stage, MessageCircle];
           const details = [["Guía", o.guide], ["Transportadora", o.carrier], ["Ciudad", o.city], ["Valor", money.format(o.total)]];
           return (
@@ -129,6 +132,8 @@ async function Content({ searchParams }: { searchParams: Search }) {
       </div>
 
       <History q={q} />
+
+      <PageSize value={size} />
 
       <section className="space-y-3 pt-4">
         <h2 className="text-lg font-extrabold">Plantillas de mensaje</h2>
