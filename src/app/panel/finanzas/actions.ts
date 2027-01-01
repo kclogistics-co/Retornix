@@ -5,7 +5,7 @@ import { createClient } from "@/lib/supabase/server";
 
 async function context() {
   const db = await createClient();
-  const { data } = await db.from("orders").select("company_id").limit(1).maybeSingle();
+  const { data } = await db.from("company_members").select("company_id").limit(1).maybeSingle();
   return { db, company_id: data?.company_id as string | undefined };
 }
 
@@ -20,7 +20,7 @@ const row = /\b(\d{6,})\s+(\d{2})\/(\d{2})\/(\d{4})\s+(\d{1,2}):(\d{2})\s*([ap])
 export async function saveWallet(form: FormData) {
   const { db, company_id } = await context();
   if (!company_id) done("No se encontro la empresa.");
-  const account = String(form.get("account"));
+  const account = String(form.get("account")).trim().slice(0, 60) || "Principal";
   const moves = [...String(form.get("text")).matchAll(row)].flatMap((m) => {
     const [, id, d, mo, y, h, min, ap, , sign, amount, psign, prev, description] = m;
     const hour = (Number(h) % 12) + (ap.toLowerCase() === "p" ? 12 : 0);

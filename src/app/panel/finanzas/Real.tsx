@@ -112,7 +112,7 @@ export default async function Real({ searchParams }: { searchParams: Promise<{ m
           <summary className={summaryRow}><Upload size={18} className="text-brand" aria-hidden /> Cargar cartera</summary>
           <form action={saveWallet} className="space-y-3 border-t border-slate-200 p-5">
             <label className="block text-sm">Cuenta
-              <select name="account" className={`block w-full ${control}`}><option>Principal</option><option>Brisa Hogar</option></select>
+              <input name="account" list="cuentas" required maxLength={60} defaultValue={accounts[0] ?? "Principal"} placeholder="Nombre de tu cuenta" className={`block w-full ${control}`} /><datalist id="cuentas">{accounts.map((a) => <option key={a} value={a} />)}</datalist>
             </label>
             <label className="block text-sm">Pega las filas del historial de cartera
               <textarea name="text" required rows={5} className={`block w-full ${control}`} />
