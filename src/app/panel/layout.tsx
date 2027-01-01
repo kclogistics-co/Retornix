@@ -34,7 +34,7 @@ export default function PanelLayout({ children }: { children: ReactNode }) {
           <div className="ml-auto flex items-center gap-4"><Suspense><LocalTime /></Suspense><Suspense><UserMenu /></Suspense></div>
         </header>
         <Notice />
-        <main className="flex-1 overflow-y-auto p-5 md:p-8"><Suspense><PlanGate>{children}</PlanGate></Suspense></main>
+        <main className="flex-1 overflow-y-auto [scrollbar-width:thin] [scrollbar-color:#cbd5e1_transparent] p-5 md:p-8"><Suspense><PlanGate>{children}</PlanGate></Suspense></main>
         <ThemeToggle />
         <SupportButton ai={!!process.env.ANTHROPIC_API_KEY} />
       </div>

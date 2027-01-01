@@ -25,7 +25,7 @@ export function TableScroll({ children }: { children: ReactNode }) {
         <button type="button" onClick={() => move(-1)} aria-label="Ver columnas anteriores" className={arrow}><ChevronLeft size={20} /></button>
         <button type="button" onClick={() => move(1)} aria-label="Ver columnas siguientes" className={arrow}><ChevronRight size={20} /></button>
       </div>
-      <div ref={box} onPointerDown={down} onPointerMove={drags} onPointerUp={() => (drag.current = null)} className={`max-h-[70vh] cursor-grab overflow-auto rounded-xl border border-slate-200 bg-white active:cursor-grabbing active:select-none ${fixed}`}>
+      <div ref={box} onPointerDown={down} onPointerMove={drags} onPointerUp={() => (drag.current = null)} className={`max-h-[70vh] cursor-grab overflow-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden rounded-xl border border-slate-200 bg-white active:cursor-grabbing active:select-none ${fixed}`}>
         {children}
       </div>
     </div>
