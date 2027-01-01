@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { Wallet } from "lucide-react";
+import { ShoppingBag, Wallet } from "lucide-react";
 import { usePathname } from "next/navigation";
 import { modules } from "./modules";
 
@@ -10,7 +10,7 @@ export function Nav() {
 
   return (
     <nav aria-label="Módulos" className="flex flex-col gap-1 p-3">
-      {[...modules, { slug: "finanzas", name: "Finanzas", icon: Wallet }].map(({ slug, name, icon: Icon }) => {
+      {[...modules, { slug: "finanzas", name: "Finanzas", icon: Wallet }, { slug: "productos", name: "Productos", icon: ShoppingBag }].map(({ slug, name, icon: Icon }) => {
         const href = slug ? `/panel/${slug}` : "/panel";
         const active = path === href;
         return (
