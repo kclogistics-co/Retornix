@@ -1,6 +1,7 @@
 "use client";
 import { useState } from "react";
 import { readSheet } from "read-excel-file/browser";
+import { flatten, saveItems } from "./items";
 import { createClient } from "@/lib/supabase/client";
 
 type Order = { number: string; customer: string; product: string; carrier: string; total: number; status: string; created_at?: string; carrier_state?: string; supplier_cost?: number; guide?: string; shipping_cost?: number; phone?: string; city?: string; address?: string };
@@ -47,7 +48,8 @@ function parse(rows: unknown[][]) {
 }
 
 async function upload(file: File) {
-  const result = parse((await readSheet(file)) as unknown[][]);
+  const { rows, items } = flatten((await readSheet(file)) as unknown[][]);
+  const result = parse(rows);
   if (!result) return "Este archivo no es el reporte de \u00f3rdenes de Dropi.";
   const db = createClient();
   const { data: member } = await db.from("company_members").select("company_id").limit(1).maybeSingle();
@@ -70,6 +72,8 @@ async function upload(file: File) {
     const failed = saved.find((r) => r.error);
     if (failed?.error) return "No se pudieron guardar los datos de env\u00edo: " + failed.error.message;
   }
+  const problem = await saveItems(db, company_id, items, result.orders.map((o) => o.number));
+  if (problem) return problem;
   const returned = result.orders.filter((o) => o.status === "devuelto").length;
   return `Listo: ${result.orders.length} pedidos cargados, ${returned} devueltos y ${result.skipped} omitidos.`;
 }
